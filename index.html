@@ -3,2850 +3,2255 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>БИТВА ОТДЕЛОВ: Перетягивание Каната 2.5D (Supabase Multiplayer)</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Supabase JS v2 (Realtime Broadcast + Presence) -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- QRCode Generator -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
-  <!-- Google Fonts: Montserrat & Rubik -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <title>БИТВА ОТДЕЛОВ: Перетягивание каната 2.5D</title>
   <style>
+    :root {
+      --bg-dark: #0b1020;
+      --bg-panel: rgba(16, 24, 48, 0.88);
+      --border-glass: rgba(255, 255, 255, 0.14);
+      --blue-main: #2563eb;
+      --blue-light: #60a5fa;
+      --blue-glow: rgba(37, 99, 235, 0.55);
+      --red-main: #e11d48;
+      --red-light: #fb7185;
+      --red-glow: rgba(225, 29, 72, 0.55);
+      --gold: #f59e0b;
+      --green: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
     * {
       box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
+
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #090d16;
-      font-family: 'Montserrat', sans-serif;
-      color: #ffffff;
-    }
-    canvas#gameCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-    .font-display {
-      font-family: 'Rubik', 'Montserrat', sans-serif;
-    }
-    .glass-panel {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-    }
-    .glass-card {
-      background: rgba(30, 41, 59, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .btn-3d {
-      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
-      cursor: pointer;
-    }
-    .btn-3d:active {
-      transform: translateY(3px) scale(0.97);
-    }
-    .btn-3d:hover {
-      filter: brightness(1.07);
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    /* Огромная кнопка телефона: анимация нажатия и состояний событий */
-    #mobilePullBtn {
-      transition: transform 0.05s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.15s ease, background 0.25s ease;
+    /* Фоновый 2.5D Canvas никогда не перехватывает клики */
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== СТАРТОВЫЙ ЭКРАН ВЫБОРА РОЛИ ==================== */
+    #roleScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 30%, rgba(15, 23, 42, 0.72), rgba(7, 10, 22, 0.92));
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+    }
+
+    .role-container {
+      width: 100%;
+      max-width: 860px;
+      text-align: center;
+      animation: popIn 0.35s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+
+    .main-title {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 5vw, 50px);
+      font-weight: 900;
+      line-height: 1.08;
+      background: linear-gradient(135deg, #ffffff 0%, #93c5fd 45%, #fda4af 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+    }
+
+    .main-subtitle {
+      margin: 0 auto 28px;
+      max-width: 580px;
+      color: var(--text-muted);
+      font-size: clamp(14px, 2.2vw, 17px);
+      line-height: 1.45;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .role-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .role-card {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 28px 22px;
+      border-radius: 24px;
+      border: 2px solid var(--border-glass);
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+      color: var(--text-main);
+      cursor: pointer;
       touch-action: manipulation;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .role-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .role-card:active {
+      transform: scale(0.98);
+    }
+
+    .role-card.host:hover, .role-card.host:focus-visible {
+      border-color: var(--blue-light);
+      box-shadow: 0 14px 36px var(--blue-glow);
+    }
+
+    .role-card.player:hover, .role-card.player:focus-visible {
+      border-color: var(--red-light);
+      box-shadow: 0 14px 36px var(--red-glow);
+    }
+
+    .role-icon {
+      font-size: 52px;
+      margin-bottom: 12px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .role-card h2 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .role-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      pointer-events: none;
+    }
+
+    /* ==================== ЭКРАН ПРОЕКТОРА (HOST VIEW) ==================== */
+    #hostView {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 18px;
+    }
+
+    .host-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .glass-panel {
+      pointer-events: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glass);
+      border-radius: 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Табло команд */
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      margin: 0 auto;
+    }
+
+    .team-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .team-box.left { align-items: flex-start; }
+    .team-box.right { align-items: flex-end; }
+
+    .team-name-input {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      padding: 5px 10px;
+      width: 175px;
+      outline: none;
+    }
+
+    .team-box.left .team-name-input { border-left: 4px solid var(--blue-main); }
+    .team-box.right .team-name-input { border-right: 4px solid var(--red-main); text-align: right; }
+
+    .team-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .score-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    .score-digits {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .score-digits .b { color: var(--blue-light); }
+    .score-digits .r { color: var(--red-light); }
+
+    .timer-pill {
+      margin-top: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    /* Панель управления ведущего */
+    .host-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      transition: transform 0.12s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-primary:hover { background: linear-gradient(135deg, #34d399, #10b981); }
+
+    .btn-warn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .select-mini {
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
     }
-    #mobilePullBtn.pressed {
-      transform: scale(0.93) translateY(6px);
+
+    /* Блок QR-кода и подключения внизу слева */
+    .host-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
     }
-    @keyframes goldenFireGlow {
-      0%, 100% {
-        box-shadow: 0 0 35px rgba(251, 146, 60, 0.8), 0 0 70px rgba(250, 204, 21, 0.55), inset 0 0 30px rgba(255, 255, 255, 0.45);
-      }
-      50% {
-        box-shadow: 0 0 60px rgba(249, 115, 22, 1), 0 0 95px rgba(250, 204, 21, 0.85), inset 0 0 45px rgba(255, 255, 255, 0.7);
-      }
+
+    .qr-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
     }
-    .event-coffee-btn {
-      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 50%, #dc2626 100%) !important;
-      border-color: #fef08a !important;
-      animation: goldenFireGlow 0.75s infinite ease-in-out;
+
+    #qrBox {
+      width: 112px;
+      height: 112px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
     }
-    @keyframes bonusGoldPulse {
-      0%, 100% {
-        box-shadow: 0 0 28px rgba(250, 204, 21, 0.7), inset 0 0 20px rgba(254, 240, 138, 0.4);
-        transform: scale(1);
-      }
-      50% {
-        box-shadow: 0 0 55px rgba(250, 204, 21, 1), inset 0 0 35px rgba(254, 240, 138, 0.75);
-        transform: scale(1.015);
-      }
+
+    #qrBox svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
-    .event-bonus-btn {
-      background: linear-gradient(135deg, #eab308 0%, #f59e0b 50%, #d97706 100%) !important;
-      border-color: #fef9c3 !important;
-      animation: bonusGoldPulse 0.8s infinite ease-in-out;
+
+    .qr-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    @keyframes latteWobble {
-      0%, 100% { transform: rotate(-1.4deg); }
-      50% { transform: rotate(1.4deg); }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
     }
-    .event-latte-btn {
-      animation: latteWobble 0.42s infinite ease-in-out;
-      border-color: #fde68a !important;
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f59e0b;
+      display: inline-block;
     }
-    @keyframes floatUpFade {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
-      100% { opacity: 0; transform: translate(-50%, -160%) scale(1.35); }
-    }
-    .tap-floater {
-      position: absolute;
-      pointer-events: none;
-      font-family: 'Rubik', sans-serif;
+
+    .dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
+
+    .room-code-big {
+      font-size: 24px;
       font-weight: 900;
-      animation: floatUpFade 0.55s ease-out forwards;
+      letter-spacing: 3px;
+      color: #fde047;
+      line-height: 1.1;
+    }
+
+    .qr-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Увеличенный QR-модал */
+    #qrModal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(5, 8, 18, 0.88);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      pointer-events: auto;
+    }
+
+    .qr-modal-box {
+      background: #111827;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 28px;
+      padding: 28px;
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+    }
+
+    #qrModalSvg {
+      width: 260px;
+      height: 260px;
+      margin: 14px auto;
+      background: #fff;
+      padding: 12px;
+      border-radius: 18px;
+    }
+
+    #qrModalSvg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Баннер случайных событий и оверлеи */
+    #eventBanner {
+      position: fixed;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 40;
-      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
-    }
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.88) translateY(10px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .animate-pop-in {
-      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.4);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.35);
+      pointer-events: none;
+      padding: 10px 24px;
       border-radius: 999px;
+      font-size: clamp(16px, 2.5vw, 24px);
+      font-weight: 900;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(234, 88, 12, 0.55);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    #countdownOverlay, #victoryOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      pointer-events: none;
+    }
+
+    #victoryOverlay {
+      background: rgba(7, 11, 24, 0.72);
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
+    }
+
+    .countdown-num {
+      font-size: clamp(80px, 18vw, 170px);
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 10px 40px rgba(245, 158, 11, 0.8);
+      animation: pulseBeat 0.5s ease-out;
+    }
+
+    @keyframes pulseBeat {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .victory-card {
+      background: linear-gradient(160deg, #1e293b, #0f172a);
+      border: 2px solid rgba(253, 224, 71, 0.5);
+      border-radius: 28px;
+      padding: 32px 28px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    /* ==================== ЭКРАН СМАРТФОНА (PLAYER VIEW) ==================== */
+    #playerView {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: radial-gradient(circle at top, #17203c, #090d1a);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      pointer-events: auto;
+    }
+
+    .join-card {
+      margin: auto;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(20, 29, 54, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .join-card h2 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin: 14px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: rgba(9, 13, 26, 0.8);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--blue-light);
+    }
+
+    .team-pick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .team-pick-btn {
+      padding: 14px 10px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .team-pick-btn.left.active {
+      background: linear-gradient(145deg, #2563eb, #1d4ed8);
+      border-color: #93c5fd;
+      box-shadow: 0 8px 24px var(--blue-glow);
+    }
+
+    .team-pick-btn.right.active {
+      background: linear-gradient(145deg, #e11d48, #be123c);
+      border-color: #fda4af;
+      box-shadow: 0 8px 24px var(--red-glow);
+    }
+
+    .btn-join-submit {
+      width: 100%;
+      margin-top: 20px;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #10b981, #059669);
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Активный пульт игрока — 75%+ экрана одна кнопка */
+    #controllerScreen {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: 12px;
+    }
+
+    .player-hud {
+      background: rgba(20, 29, 54, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 12px 14px;
+      flex-shrink: 0;
+    }
+
+    .player-hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .mini-tug-bar {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue-main) 0%, #334155 50%, var(--red-main) 100%);
+      overflow: hidden;
+    }
+
+    .mini-tug-marker {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 8px;
+      background: #fde047;
+      border-radius: 4px;
+      box-shadow: 0 0 10px #fde047;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: left 0.12s linear;
+    }
+
+    .player-event-pill {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde047;
+      flex-shrink: 0;
+    }
+
+    #pullBtn {
+      flex: 1;
+      width: 100%;
+      min-height: 68vh;
+      border-radius: 32px;
+      border: 4px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-size: clamp(34px, 9vw, 54px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.06s ease, filter 0.15s ease;
+    }
+
+    #pullBtn.team-left {
+      background: radial-gradient(circle at 50% 35%, #3b82f6, #1d4ed8 75%, #1e3a8a);
+      box-shadow: 0 18px 45px var(--blue-glow), inset 0 6px 18px rgba(255,255,255,0.3);
+    }
+
+    #pullBtn.team-right {
+      background: radial-gradient(circle at 50% 35%, #f43f5e, #be123c 75%, #881337);
+      box-shadow: 0 18px 45px var(--red-glow), inset 0 6px 18px rgba(255,255,255,0.3);
+    }
+
+    #pullBtn.event-coffee {
+      background: radial-gradient(circle at 50% 35%, #fbbf24, #d97706 75%, #92400e) !important;
+      border-color: #fef08a !important;
+      box-shadow: 0 0 50px rgba(251, 191, 36, 0.85) !important;
+    }
+
+    #pullBtn.event-latte {
+      filter: saturate(0.65) contrast(1.15);
+      border-style: dashed !important;
+    }
+
+    #pullBtn:active, #pullBtn.pressed {
+      transform: scale(0.95);
+    }
+
+    .pull-sub {
+      font-size: 16px;
+      font-weight: 700;
+      opacity: 0.9;
+      letter-spacing: 0.5px;
+    }
+
+    .tap-spark {
+      position: fixed;
+      pointer-events: none;
+      z-index: 200;
+      font-size: 26px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
+      animation: floatUp 0.65s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+      100% { opacity: 0; transform: translate(-50%, -130px) scale(1.35); }
     }
   </style>
 </head>
-<body class="relative w-screen h-screen overflow-hidden">
+<body>
 
-  <!-- ===================================================================== -->
-  <!-- СЛОЙ 1: 2.5D CANVAS (ВИДЕН В РЕЖИМЕ ПРОЕКТОРА И НА СТАРТОВОМ ЭКРАНЕ)   -->
-  <!-- ===================================================================== -->
+  <!-- 2.5D Арена (Canvas) -->
   <canvas id="gameCanvas"></canvas>
 
-  <!-- ===================================================================== -->
-  <!-- СЛОЙ 2: СТАРТОВЫЙ ЭКРАН ВЫБОРА РОЛИ (ПРОЕКТОР ИЛИ СМАРТФОН)          -->
-  <!-- ===================================================================== -->
-  <div id="roleSelectModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
-    <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 sm:p-8 text-center border-2 border-amber-400/40 shadow-2xl animate-pop-in">
-      <div class="inline-block px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-extrabold uppercase tracking-widest mb-2">
-        CORPORATE PARTY MULTIPLAYER • 2.5D
-      </div>
-      <h1 class="font-display font-black text-3xl sm:text-5xl bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-400 bg-clip-text text-transparent mb-2">
-        БИТВА ОТДЕЛОВ: КАНАТ
-      </h1>
-      <p class="text-sm sm:text-base text-slate-300 mb-6">
-        Большой экран — для зала и проектора. Смартфоны гостей — персональные пульты с одной большой кнопкой!
+  <!-- ==================== 1. СТАРТОВЫЙ ЭКРАН ==================== -->
+  <div id="roleScreen">
+    <div class="role-container">
+      <div class="badge-pill">🏢 КОРПОРАТИВНАЯ АРЕНА • 2.5D МУЛЬТИПЛЕЕР</div>
+      <h1 class="main-title">Битва Отделов:<br>Перетягивание Каната</h1>
+      <p class="main-subtitle">
+        Откройте игру на ноутбуке или проекторе, отсканируйте QR-код с телефонов и тяните канат одной кнопкой!
       </p>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <!-- Кнопка 1: Экран Ведущего / Проектора -->
-        <button type="button" id="btnChooseHost" class="btn-3d flex flex-col items-center justify-center p-6 rounded-3xl bg-gradient-to-br from-amber-400 via-yellow-400 to-orange-500 text-slate-950 shadow-xl border-2 border-yellow-200">
-          <div class="text-5xl mb-2">📺</div>
-          <div class="font-display font-black text-lg sm:text-xl leading-tight">Экран игры (Проектор)</div>
-          <div class="text-xs font-bold text-slate-900/80 mt-1">Для проектора, ТВ или ноутбука ведущего</div>
+      <div class="role-grid">
+        <button type="button" id="btnSelectHost" class="role-card host">
+          <div class="role-icon">📺</div>
+          <h2>Экран игры (Проектор)</h2>
+          <p>Создать комнату, вывести QR-код для гостей и запустить 2.5D-арену на большом экране</p>
         </button>
 
-        <!-- Кнопка 2: Экран Игрока (Смартфон) -->
-        <button type="button" id="btnChoosePlayer" class="btn-3d flex flex-col items-center justify-center p-6 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-xl border-2 border-blue-300/60">
-          <div class="text-5xl mb-2">📱</div>
-          <div class="font-display font-black text-lg sm:text-xl leading-tight">Пульт игрока (Смартфон)</div>
-          <div class="text-xs font-bold text-blue-100/90 mt-1">Ввести код комнаты и тянуть канат!</div>
+        <button type="button" id="btnSelectPlayer" class="role-card player">
+          <div class="role-icon">📱</div>
+          <h2>Пульт игрока (Смартфон)</h2>
+          <p>Войти в комнату по коду, выбрать отдел и тянуть канат нажатиями по экрану</p>
         </button>
-      </div>
-
-      <div id="firebaseInitBadge" class="mt-5 text-xs font-bold text-emerald-400">
-        🟢 Supabase Realtime подключен • Готово для GitHub Pages
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- СЛОЙ 3: ЭКРАН ВЕДУЩЕГО / ПРОЕКТОРА (HUD + ЛОББИ QR + SLOW-MO ФИНАЛ)   -->
-  <!-- ===================================================================== -->
-  <div id="hostInterface" class="hidden">
-    <!-- Верхний HUD проектора -->
-    <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none px-3 pt-2 sm:px-6 sm:pt-3 flex flex-col gap-2">
-      <div class="flex items-center justify-between gap-2 max-w-7xl mx-auto w-full">
-        <!-- Левая команда -->
-        <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 bg-gradient-to-r from-blue-600/90 to-indigo-700/90 border-2 border-blue-300/40 rounded-2xl px-3 py-1.5 sm:px-5 sm:py-2 shadow-lg">
-          <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-blue-300"></div>
-          <div id="hudLeftName" class="max-w-[120px] sm:max-w-[220px] truncate font-extrabold text-sm sm:text-xl">ОТДЕЛ ПРОДАЖ</div>
-          <div id="hudLeftScore" class="ml-1 bg-slate-950/60 text-yellow-300 font-display font-black text-lg sm:text-2xl px-2.5 py-0.5 rounded-xl border border-yellow-400/30">0</div>
+  <!-- ==================== 2. ЭКРАН ПРОЕКТОРА ==================== -->
+  <div id="hostView" class="hidden">
+    <div class="host-top">
+      <!-- Табло -->
+      <div class="glass-panel scoreboard">
+        <div class="team-box left">
+          <input id="teamLeftInput" class="team-name-input" type="text" value="Отдел Продаж" maxlength="20" />
+          <span id="leftCountLabel" class="team-count">🔵 0 игроков</span>
         </div>
 
-        <!-- Центр: Код комнаты, таймер раунда, кнопка Лобби/QR, Сброс и Звук -->
-        <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2 glass-panel rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2">
-          <div class="text-center px-1 sm:px-2">
-            <div id="hudRoundInfo" class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">РАУНД 1 • ДО 2 ПОБЕД</div>
-            <div class="text-xs sm:text-sm font-black text-white flex items-center justify-center gap-1.5">
-              <span id="hudSupaDot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400" title="Статус Supabase"></span>
-              <span>КОД: <span id="hudRoomCode" class="text-amber-300 tracking-widest">----</span></span>
-              <span id="hudTimerBadge" class="hidden ml-1 px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-display text-xs">45с</span>
-            </div>
+        <div class="score-center">
+          <div class="score-digits">
+            <span id="scoreLeft" class="b">0</span> : <span id="scoreRight" class="r">0</span>
           </div>
-
-          <button type="button" id="btnToggleLobbyDrawer" class="btn-3d px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/60 text-amber-200 font-extrabold text-xs flex items-center gap-1">
-            <span>📱 QR / Игроки</span>
-            <span id="hudTotalPlayersCount" class="px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950 font-black">0</span>
-          </button>
-
-          <button type="button" id="btnHostResetRound" class="btn-3d p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-xs font-extrabold text-slate-200" title="Сбросить раунд в центр">
-            🔄
-          </button>
-
-          <button type="button" id="btnToggleSound" class="btn-3d p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-sm" title="Звук">
-            🔊
-          </button>
+          <div id="timerDisplay" class="timer-pill">⏱ 45с</div>
         </div>
 
-        <!-- Правая команда -->
-        <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 bg-gradient-to-l from-rose-600/90 to-red-700/90 border-2 border-rose-300/40 rounded-2xl px-3 py-1.5 sm:px-5 sm:py-2 shadow-lg">
-          <div id="hudRightScore" class="mr-1 bg-slate-950/60 text-yellow-300 font-display font-black text-lg sm:text-2xl px-2.5 py-0.5 rounded-xl border border-yellow-400/30">0</div>
-          <div id="hudRightName" class="max-w-[120px] sm:max-w-[220px] truncate font-extrabold text-sm sm:text-xl text-right">АЙТИШНИКИ</div>
-          <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-rose-300"></div>
+        <div class="team-box right">
+          <input id="teamRightInput" class="team-name-input" type="text" value="IT & Разработка" maxlength="20" />
+          <span id="rightCountLabel" class="team-count">0 игроков 🔴</span>
         </div>
       </div>
 
-      <!-- Полоса перетягивания (Power Balance Bar) -->
-      <div class="max-w-3xl mx-auto w-full glass-panel rounded-full p-1.5 border border-white/15">
-        <div class="relative h-4 sm:h-5 w-full rounded-full overflow-hidden bg-slate-900 flex">
-          <div id="barLeftFill" class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-75" style="width: 50%;"></div>
-          <div id="barRightFill" class="h-full bg-gradient-to-l from-rose-500 to-orange-400 transition-all duration-75" style="width: 50%;"></div>
-          <div class="absolute inset-y-0 left-1/2 w-0.5 bg-white/60 -translate-x-1/2"></div>
-          <div id="barFlagMarker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-yellow-300 border-2 border-slate-950 shadow-md flex items-center justify-center text-[10px] font-black text-slate-950 transition-all duration-75" style="left: 50%;">
-            ⚡
-          </div>
-        </div>
-      </div>
+      <!-- Кнопки ведущего -->
+      <div class="glass-panel host-controls">
+        <button type="button" id="btnStartRound" class="btn btn-primary">▶️ СТАРТ</button>
+        <button type="button" id="btnResetRound" class="btn">🔄 Сброс</button>
 
-      <!-- Баннер активного события на проекторе -->
-      <div id="hostEventToast" class="hidden mx-auto px-5 py-2 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-orange-500 text-slate-950 font-display font-black text-sm sm:text-lg shadow-xl border-2 border-white animate-bounce">
-        ☕ ДВОЙНОЙ ЭСПРЕССО! Сила кликов x2!
-      </div>
-    </header>
+        <select id="selectDuration" class="select-mini" title="Время раунда">
+          <option value="30">⏱ 30 сек</option>
+          <option value="45" selected>⏱ 45 сек</option>
+          <option value="60">⏱ 60 сек</option>
+          <option value="0">⏱ Без таймера</option>
+        </select>
 
-    <!-- Центральное всплывающее объявление (Отсчет 3..2..1.. ТЯНИ!) -->
-    <div id="bigAnnouncement" class="hidden fixed inset-0 z-20 pointer-events-none flex items-center justify-center p-4">
-      <div class="text-center animate-pop-in">
-        <div id="bigAnnouncementTitle" class="font-display font-black text-4xl sm:text-7xl text-yellow-300 drop-shadow-[0_6px_24px_rgba(0,0,0,0.9)] tracking-tight">
-          ТЯНИ-И-И!
-        </div>
-        <div id="bigAnnouncementSub" class="mt-2 inline-block px-4 py-1.5 rounded-full bg-slate-950/85 border border-yellow-400/50 text-white font-extrabold text-sm sm:text-xl">
-          Жмите кнопку на телефонах!
-        </div>
+        <select id="selectPit" class="select-mini" title="Центральная яма">
+          <option value="coffee" selected>☕ Бассейн кофе</option>
+          <option value="mud">💩 Грязевая ванна</option>
+          <option value="paper">📄 Море отчётов</option>
+        </select>
+
+        <button type="button" id="btnToggleEvents" class="btn btn-warn">⚡ События: ВКЛ</button>
+        <button type="button" id="btnAddBots" class="btn" title="Добавить тестовых ботов">🤖 +Боты</button>
+        <button type="button" id="btnToggleSound" class="btn">🔊</button>
       </div>
     </div>
 
-    <!-- Сворачиваемая панель подключения игроков (Лобби с QR-кодом и настройками) -->
-    <div id="hostLobbyPanel" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-slate-950/65 backdrop-blur-sm overflow-y-auto">
-      <div class="glass-panel w-full max-w-5xl rounded-3xl p-4 sm:p-6 border-2 border-amber-400/40 shadow-2xl my-auto animate-pop-in">
-        <div class="flex items-center justify-between gap-2 mb-4">
-          <div>
-            <div id="hostSupaStatusPill" class="inline-block px-3 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/50 text-orange-300 text-xs font-extrabold">
-              🟠 Подключение к Supabase Realtime...
-            </div>
-            <h2 class="font-display font-black text-xl sm:text-3xl text-white mt-1">ПОДКЛЮЧЕНИЕ ИГРОКОВ СО СМАРТФОНОВ</h2>
+    <!-- Баннер корпоративного события -->
+    <div id="eventBanner" class="hidden">☕ ДВОЙНОЙ ЭСПРЕССО! СИЛА КЛИКА x2!</div>
+
+    <!-- Нижняя панель с QR-кодом -->
+    <div class="host-bottom">
+      <div class="glass-panel qr-card">
+        <div id="qrBox" title="Нажмите, чтобы увеличить QR-код"></div>
+        <div class="qr-info">
+          <div class="status-line">
+            <span id="netDot" class="dot"></span>
+            <span id="netStatusText">Подключение к Supabase...</span>
           </div>
-          <button type="button" id="btnCollapseLobby" class="btn-3d px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-slate-200">
-            Свернуть ✕
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <!-- Левая колонка (4 cols): QR-код и 4-значный код комнаты -->
-          <div class="lg:col-span-4 glass-card rounded-2xl p-4 flex flex-col items-center justify-between text-center">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">1. Сканируйте QR камерой телефона</div>
-            <div class="bg-white p-3 rounded-2xl shadow-lg flex items-center justify-center">
-              <canvas id="qrCanvas" width="196" height="196" class="block"></canvas>
-            </div>
-            <div class="mt-3 w-full">
-              <div class="text-[11px] font-bold text-slate-400 uppercase">Код комнаты на экране:</div>
-              <div id="lobbyRoomCodeBig" class="font-display font-black text-4xl sm:text-5xl tracking-widest text-amber-300 my-0.5">----</div>
-              <button type="button" id="btnCopyRoomLink" class="btn-3d mt-1.5 w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-slate-200">
-                📋 Скопировать ссылку для чата
-              </button>
-              <div id="copyFeedback" class="text-[11px] text-emerald-400 font-bold h-4 mt-0.5"></div>
-            </div>
+          <div>Код комнаты: <span id="roomCodeText" class="room-code-big">----</span></div>
+          <div class="qr-actions">
+            <button type="button" id="btnZoomQr" class="btn">🔍 Увеличить QR</button>
+            <button type="button" id="btnCopyLink" class="btn">📋 Ссылка</button>
           </div>
-
-          <!-- Правая колонка (8 cols): Настройки команд, списки подключенных игроков и старт -->
-          <div class="lg:col-span-8 flex flex-col justify-between gap-3">
-            <!-- Быстрые пресеты -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-              <button type="button" data-left="Отдел продаж" data-right="Айтишники" class="preset-btn btn-3d py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold">
-                💼 Продажи vs 💻 IT
-              </button>
-              <button type="button" data-left="Маркетинг" data-right="Бухгалтерия" class="preset-btn btn-3d py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold">
-                🎨 Маркетинг vs 🧮 Бухгалтерия
-              </button>
-              <button type="button" data-left="Офис" data-right="Удалёнка" class="preset-btn btn-3d py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold">
-                🏢 Офис vs 🏠 Удалёнка
-              </button>
-              <button type="button" data-left="Руководство" data-right="Команда" class="preset-btn btn-3d py-1.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold">
-                👑 Боссы vs 🚀 Команда
-              </button>
-            </div>
-
-            <!-- Две команды: названия и живые списки подключившихся гостей -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- Левая команда -->
-              <div class="bg-blue-950/60 border border-blue-400/40 rounded-2xl p-3 flex flex-col">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="text-[11px] font-extrabold text-blue-300 uppercase">🔵 Левая команда</span>
-                  <span id="lobbyLeftCount" class="px-2 py-0.5 rounded-full bg-blue-600 text-xs font-black">0 чел.</span>
-                </div>
-                <input id="inputLeftTeam" type="text" maxlength="20" value="Отдел продаж" class="w-full bg-slate-900/90 border border-blue-400/50 rounded-xl px-3 py-1.5 font-extrabold text-white text-sm mb-2 focus:outline-none" />
-                <div id="lobbyLeftPlayersList" class="flex-1 min-h-[88px] max-h-[120px] overflow-y-auto flex flex-wrap content-start gap-1.5 bg-slate-950/50 rounded-xl p-2">
-                  <span class="text-xs text-slate-400 italic">Ждем подключения со смартфонов...</span>
-                </div>
-              </div>
-
-              <!-- Правая команда -->
-              <div class="bg-rose-950/60 border border-rose-400/40 rounded-2xl p-3 flex flex-col">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="text-[11px] font-extrabold text-rose-300 uppercase">🔴 Правая команда</span>
-                  <span id="lobbyRightCount" class="px-2 py-0.5 rounded-full bg-rose-600 text-xs font-black">0 чел.</span>
-                </div>
-                <input id="inputRightTeam" type="text" maxlength="20" value="Айтишники" class="w-full bg-slate-900/90 border border-rose-400/50 rounded-xl px-3 py-1.5 font-extrabold text-white text-sm mb-2 focus:outline-none" />
-                <div id="lobbyRightPlayersList" class="flex-1 min-h-[88px] max-h-[120px] overflow-y-auto flex flex-wrap content-start gap-1.5 bg-slate-950/50 rounded-xl p-2">
-                  <span class="text-xs text-slate-400 italic">Ждем подключения со смартфонов...</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Настройки ямы, длительности раунда, формата и переключателей -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-              <!-- Тема ямы -->
-              <div class="glass-card rounded-2xl p-2.5">
-                <div class="text-[10px] font-extrabold text-slate-400 uppercase mb-1.5">🕳️ Центральная яма</div>
-                <div class="grid grid-cols-3 gap-1" id="pitThemeSelector">
-                  <button type="button" data-pit="coffee" class="pit-btn active py-1.5 px-1 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-center">
-                    <div class="text-sm">☕</div>
-                    <div class="text-[9px] font-extrabold leading-tight">Кофе</div>
-                  </button>
-                  <button type="button" data-pit="mud" class="pit-btn py-1.5 px-1 rounded-xl border-2 border-slate-700 bg-slate-800/80 text-center">
-                    <div class="text-sm">💩</div>
-                    <div class="text-[9px] font-extrabold leading-tight">Грязь</div>
-                  </button>
-                  <button type="button" data-pit="papers" class="pit-btn py-1.5 px-1 rounded-xl border-2 border-slate-700 bg-slate-800/80 text-center">
-                    <div class="text-sm">📄</div>
-                    <div class="text-[9px] font-extrabold leading-tight">Отчеты</div>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Длительность раунда -->
-              <div class="glass-card rounded-2xl p-2.5">
-                <div class="text-[10px] font-extrabold text-slate-400 uppercase mb-1.5">⏱️ Длительность</div>
-                <div class="grid grid-cols-4 gap-1" id="durationSelector">
-                  <button type="button" data-sec="30" class="dur-btn py-2 px-1 rounded-xl border-2 border-slate-700 bg-slate-800/80 text-center text-[10px] font-black">30с</button>
-                  <button type="button" data-sec="45" class="dur-btn py-2 px-1 rounded-xl border-2 border-slate-700 bg-slate-800/80 text-center text-[10px] font-black">45с</button>
-                  <button type="button" data-sec="60" class="dur-btn py-2 px-1 rounded-xl border-2 border-slate-700 bg-slate-800/80 text-center text-[10px] font-black">60с</button>
-                  <button type="button" data-sec="0" class="dur-btn active py-2 px-1 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-center text-xs font-black">∞</button>
-                </div>
-              </div>
-
-              <!-- Формат матча -->
-              <div class="glass-card rounded-2xl p-2.5">
-                <div class="text-[10px] font-extrabold text-slate-400 uppercase mb-1.5">🏆 Формат матча</div>
-                <div class="grid grid-cols-3 gap-1" id="formatSelector">
-                  <button type="button" data-wins="1" class="fmt-btn py-2 px-1 rounded-xl border-2 border-slate-700 bg-slate-800/80 text-center text-[10px] font-black">1 РАУНД</button>
-                  <button type="button" data-wins="2" class="fmt-btn active py-2 px-1 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-center text-[10px] font-black">ДО 2</button>
-                  <button type="button" data-wins="3" class="fmt-btn py-2 px-1 rounded-xl border-2 border-slate-700 bg-slate-800/80 text-center text-[10px] font-black">ДО 3</button>
-                </div>
-              </div>
-
-              <!-- Переключатели: Авто-события и Тестовые боты -->
-              <div class="glass-card rounded-2xl p-2.5 flex flex-col justify-between gap-1.5">
-                <label class="flex items-center justify-between gap-1.5 cursor-pointer">
-                  <span class="text-[10px] font-bold text-slate-200 leading-tight">⚡ Авто-события</span>
-                  <input id="toggleAutoEvents" type="checkbox" checked class="w-4 h-4 accent-amber-400 cursor-pointer rounded" />
-                </label>
-                <label class="flex items-center justify-between gap-1.5 cursor-pointer">
-                  <span class="text-[10px] font-bold text-slate-200 leading-tight">🤖 Тест-боты</span>
-                  <input id="toggleTestBots" type="checkbox" class="w-4 h-4 accent-amber-400 cursor-pointer rounded" />
-                </label>
-              </div>
-            </div>
-
-            <!-- Кнопка запуска раунда -->
-            <button type="button" id="btnHostStartRound" class="btn-3d w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 text-slate-950 font-display font-black text-lg sm:text-xl shadow-xl">
-              🚀 НАЧАТЬ РАУНД ПЕРЕТЯГИВАНИЯ!
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Модальное окно итогов раунда с MVP (На проекторе) -->
-    <div id="roundResultModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm">
-      <div class="glass-panel max-w-xl w-full rounded-3xl p-6 text-center border-2 border-yellow-400/60 shadow-2xl animate-pop-in">
-        <div class="text-5xl mb-1" id="roundWinnerEmoji">💦</div>
-        <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300">РАУНД ЗАВЕРШЕН!</div>
-        <h2 id="roundWinnerTitle" class="font-display font-black text-2xl sm:text-4xl text-white mt-1 mb-2">ПОБЕДА ОТДЕЛА ПРОДАЖ!</h2>
-        <p id="roundWinnerSubtitle" class="text-sm sm:text-base text-slate-300 mb-4">Соперники в полном составе искупались в бассейне с кофе!</p>
-
-        <!-- Плашка MVP РАУНДА -->
-        <div id="mvpCardBox" class="bg-gradient-to-r from-amber-500/25 via-yellow-400/25 to-orange-500/25 border-2 border-yellow-400 rounded-2xl p-3.5 mb-5">
-          <div class="text-[11px] font-black uppercase tracking-widest text-yellow-300">👑 MVP РАУНДА (БОЛЬШЕ ВСЕХ НАЖАТИЙ) 👑</div>
-          <div id="mvpPlayerName" class="font-display font-black text-xl sm:text-2xl text-white mt-0.5">—</div>
-          <div id="mvpPlayerStats" class="text-xs font-bold text-amber-200 mt-0.5">0 нажатий за раунд</div>
-        </div>
-
-        <div class="flex justify-center gap-4 mb-5">
-          <div class="bg-blue-950/80 border border-blue-400/40 rounded-2xl px-5 py-2.5">
-            <div id="rrLeftName" class="text-xs font-bold text-blue-300">ЛЕВЫЕ</div>
-            <div id="rrLeftScore" class="font-display font-black text-3xl text-white">1</div>
-          </div>
-          <div class="flex items-center font-black text-2xl text-slate-500">:</div>
-          <div class="bg-rose-950/80 border border-rose-400/40 rounded-2xl px-5 py-2.5">
-            <div id="rrRightName" class="text-xs font-bold text-rose-300">ПРАВЫЕ</div>
-            <div id="rrRightScore" class="font-display font-black text-3xl text-white">0</div>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <button type="button" id="btnNextRound" class="btn-3d flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-display font-black text-base sm:text-lg shadow-lg">
-            🔥 СЛЕДУЮЩИЙ РАУНД!
-          </button>
-          <button type="button" id="btnOpenLobbyBetweenRounds" class="btn-3d py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-500 text-white font-extrabold text-sm">
-            📱 QR / Игроки
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Финальный экран чемпионов матча (На проекторе) -->
-    <div id="matchWinnerModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md overflow-y-auto">
-      <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 sm:p-8 text-center border-2 border-yellow-400 shadow-2xl my-auto animate-pop-in">
-        <div class="text-6xl mb-2 animate-bounce">🏆</div>
-        <div class="inline-block px-4 py-1 rounded-full bg-yellow-400/20 border border-yellow-400 text-yellow-300 text-xs font-black uppercase tracking-widest mb-2">
-          АБСОЛЮТНЫЕ ЧЕМПИОНЫ КОРПОРАТИВА
-        </div>
-        <h2 id="finalChampionName" class="font-display font-black text-3xl sm:text-5xl bg-gradient-to-r from-yellow-200 via-amber-400 to-orange-400 bg-clip-text text-transparent mb-2">
-          ОТДЕЛ ПРОДАЖ
-        </h2>
-        <div id="finalScoreLine" class="font-display font-extrabold text-xl text-white mb-4">
-          Итоговый счет: 2 — 1
-        </div>
-
-        <div id="finalMvpBanner" class="bg-amber-500/20 border border-yellow-400/70 rounded-2xl p-3 mb-5">
-          <div class="text-[11px] font-black uppercase text-yellow-300">👑 ГЛАВНЫЙ MVP ТУРНИРА</div>
-          <div id="finalMvpName" class="font-display font-black text-xl text-white">—</div>
-          <div id="finalMvpTaps" class="text-xs font-bold text-amber-200">0 нажатий за матч</div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3">
-          <button type="button" id="btnRematch" class="btn-3d flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-display font-black text-base sm:text-lg shadow-lg">
-            🔄 НОВЫЙ МАТЧ (ТЕ ЖЕ ИГРОКИ)
-          </button>
-          <button type="button" id="btnOpenLobbyFromFinal" class="btn-3d flex-1 py-3.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-500 text-white font-display font-extrabold text-base sm:text-lg">
-            📱 ЛОББИ / QR-КОД
-          </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- СЛОЙ 4: ЭКРАН ИГРОКА НА СМАРТФОНЕ (ВХОД + ОДНА БОЛЬШАЯ КНОПКА)         -->
-  <!-- ===================================================================== -->
-  <div id="mobileInterface" class="hidden fixed inset-0 z-40 flex flex-col bg-slate-950 text-white overflow-hidden">
-
-    <!-- ШАГ 1: ВХОД В КОМАНДУ СО СМАРТФОНА -->
-    <div id="mobileJoinStep" class="flex-1 flex flex-col justify-center p-4 sm:p-6 max-w-md mx-auto w-full overflow-y-auto">
-      <div class="glass-panel rounded-3xl p-5 sm:p-6 border-2 border-blue-400/40 shadow-2xl animate-pop-in">
-        <div class="flex items-center justify-between mb-2">
-          <span class="px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/50 text-blue-300 text-[11px] font-extrabold uppercase">📱 ПУЛЬТ ИГРОКА</span>
-          <button type="button" id="btnBackToRoleSelect" class="text-xs font-bold text-slate-400 hover:text-white underline">Сменить режим</button>
-        </div>
-
-        <div id="mobileConnStatusBadge" class="mb-3 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold text-center">
-          🟡 Введите 4-значный код комнаты с экрана
-        </div>
-
-        <h2 class="font-display font-black text-2xl text-white mb-3.5">Вход в битву отделов</h2>
-
-        <!-- Код комнаты -->
-        <div class="mb-3">
-          <label class="block text-xs font-extrabold uppercase text-slate-300 mb-1">Код комнаты с большого экрана</label>
-          <input id="mobileRoomInput" type="text" inputmode="numeric" maxlength="4" placeholder="Например: 4829"
-            class="w-full bg-slate-900 border-2 border-slate-700 focus:border-amber-400 rounded-2xl px-4 py-2.5 font-display font-black text-2xl tracking-widest text-center text-amber-300 focus:outline-none" />
-          <div id="mobileRoomLookupStatus" class="text-xs font-bold text-slate-400 mt-1 text-center">Код подставляется автоматически при сканировании QR</div>
-        </div>
-
-        <!-- Имя / Никнейм -->
-        <div class="mb-3.5">
-          <label class="block text-xs font-extrabold uppercase text-slate-300 mb-1">Ваше имя (появится над персонажем!)</label>
-          <input id="mobileNameInput" type="text" maxlength="16" placeholder="Например: Саша IT"
-            class="w-full bg-slate-900 border-2 border-slate-700 focus:border-blue-400 rounded-2xl px-4 py-2.5 font-extrabold text-lg text-white focus:outline-none" />
-        </div>
-
-        <!-- Выбор команды -->
-        <div class="mb-4">
-          <label class="block text-xs font-extrabold uppercase text-slate-300 mb-2">Выберите вашу команду</label>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" id="btnPickLeftTeam" data-side="left"
-              class="mobile-team-pick active p-3.5 rounded-2xl border-2 border-blue-400 bg-blue-600/30 text-center transition">
-              <div class="text-2xl mb-1">🔵</div>
-              <div id="mobilePickLeftName" class="font-extrabold text-sm text-white leading-tight break-words">Отдел продаж</div>
-            </button>
-            <button type="button" id="btnPickRightTeam" data-side="right"
-              class="mobile-team-pick p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/70 text-center transition">
-              <div class="text-2xl mb-1">🔴</div>
-              <div id="mobilePickRightName" class="font-extrabold text-sm text-white leading-tight break-words">Айтишники</div>
-            </button>
-          </div>
-        </div>
-
-        <button type="button" id="btnMobileJoinSubmit" class="btn-3d w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-display font-black text-lg shadow-xl">
-          🚀 ВСТУПИТЬ В ИГРУ!
-        </button>
-        <div id="mobileJoinError" class="text-xs font-bold text-rose-400 text-center mt-2 min-h-[16px]"></div>
-      </div>
-    </div>
-
-    <!-- ШАГ 2: ИГРОВОЙ КОНТРОЛЛЕР НА ВЕСЬ ЭКРАН (75%+ — ОДНА БОЛЬШАЯ КНОПКА) -->
-    <div id="mobileControllerStep" class="hidden flex-1 flex flex-col justify-between p-3 sm:p-5 max-w-lg mx-auto w-full h-full select-none">
-
-      <!-- Верхняя компактная панель телефона -->
-      <div class="flex flex-col gap-1.5 shrink-0">
-        <div class="flex items-center justify-between gap-2">
-          <div id="ctrlTeamBadge" class="px-3.5 py-1.5 rounded-2xl bg-blue-600 font-extrabold text-xs sm:text-sm truncate max-w-[58%] shadow">
-            🔵 ОТДЕЛ ПРОДАЖ
-          </div>
-          <div class="glass-card px-3.5 py-1 rounded-2xl text-right">
-            <span class="text-[10px] font-bold uppercase text-slate-400 block leading-none">Твои нажатия</span>
-            <span id="ctrlMyTapsCount" class="font-display font-black text-lg sm:text-xl text-yellow-300 leading-tight">0</span>
-          </div>
-        </div>
-
-        <!-- Живая полоса перетягивания с большого экрана -->
-        <div class="glass-card rounded-full p-1 border border-white/15">
-          <div class="relative h-3 w-full rounded-full overflow-hidden bg-slate-900 flex">
-            <div id="ctrlBarLeft" class="h-full bg-blue-500 transition-all duration-100" style="width: 50%;"></div>
-            <div id="ctrlBarRight" class="h-full bg-rose-500 transition-all duration-100" style="width: 50%;"></div>
-            <div id="ctrlBarFlag" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-yellow-300 border-2 border-slate-950 transition-all duration-100" style="left: 50%;"></div>
-          </div>
-        </div>
-
-        <!-- Статус раунда -->
-        <div id="ctrlStatusBanner" class="text-center py-1 px-3 rounded-xl bg-slate-900/90 border border-white/10 text-xs font-extrabold text-amber-300">
-          ⏳ Ждем старт раунда на большом экране...
-        </div>
-      </div>
-
-      <!-- ЦЕНТРАЛЬНАЯ ЧАСТЬ (75%+ ЭКРАНА): ТОЛЬКО ОДНА ОГРОМНАЯ ТАКТИЛЬНАЯ КНОПКА «ТЯНУТЬ!» -->
-      <div class="flex-1 my-2.5 flex items-stretch justify-center relative min-h-[75%]">
-        <button id="mobilePullBtn" type="button"
-          class="relative w-full h-full rounded-[2.2rem] bg-gradient-to-b from-blue-500 via-blue-600 to-indigo-800 border-4 border-blue-300/70 shadow-[0_14px_0_#1e3a8a,0_20px_40px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center overflow-hidden">
-          <!-- Оверлей брызг кофе при событии «Пролитый латте» -->
-          <div id="latteSplashOverlay" class="hidden absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_30%_25%,rgba(120,53,15,0.75)_0%,transparent_45%),radial-gradient(circle_at_75%_70%,rgba(146,64,14,0.8)_0%,transparent_50%)] flex items-start justify-end p-5">
-            <span class="text-4xl opacity-80">💦☕</span>
-          </div>
-
-          <div class="pointer-events-none flex flex-col items-center justify-center px-4 text-center z-10">
-            <div id="ctrlBtnEmoji" class="text-6xl sm:text-7xl mb-2 drop-shadow-lg">💪</div>
-            <div id="ctrlBtnMainText" class="font-display font-black text-4xl sm:text-6xl tracking-tight text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
-              ТЯНУТЬ!
-            </div>
-            <div id="ctrlBtnSubText" class="mt-2 px-4 py-1 rounded-full bg-black/25 text-white/95 font-extrabold text-xs sm:text-sm uppercase tracking-wider">
-              ЖМИ КАК МОЖНО БЫСТРЕЕ!
-            </div>
-          </div>
-        </button>
-
-        <!-- Оверлей итогов раунда на телефоне с бейджем короны MVP -->
-        <div id="mobileRoundEndOverlay" class="hidden absolute inset-0 z-20 rounded-[2.2rem] glass-panel border-2 border-yellow-400/70 p-5 flex flex-col items-center justify-center text-center animate-pop-in">
-          <div id="mobMvpCrownBadge" class="hidden mb-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 text-slate-950 font-display font-black text-xs sm:text-sm shadow-lg animate-bounce">
-            👑 ВЫ — MVP ЭТОГО РАУНДА! 👑
-          </div>
-          <div id="mobEndEmoji" class="text-6xl mb-2">🏆</div>
-          <h3 id="mobEndTitle" class="font-display font-black text-2xl sm:text-3xl text-white mb-1">РАУНД ЗАВЕРШЕН!</h3>
-          <p id="mobEndSubtitle" class="text-xs sm:text-sm text-slate-300 mb-4">Смотрите повтор на большом экране!</p>
-          <div class="glass-card rounded-2xl p-4 w-full max-w-xs mb-3">
-            <div class="text-xs text-slate-400 font-bold uppercase">Твой результат в раунде</div>
-            <div class="font-display font-black text-3xl text-yellow-300 mt-0.5"><span id="mobEndMyTaps">0</span> нажатий</div>
-            <div class="text-xs font-extrabold text-emerald-300 mt-1">Место в команде: <span id="mobEndMyRank">#1</span></div>
-          </div>
-          <div class="text-xs font-bold text-amber-300 animate-pulse">Ожидаем следующий раунд от ведущего...</div>
-        </div>
-      </div>
-
-      <!-- Мини-подпись игрока внизу -->
-      <div class="text-center text-[11px] font-bold text-slate-400 shrink-0">
-        Игрок: <span id="ctrlPlayerNameLabel" class="text-white">Гость</span> • Комната: <span id="ctrlRoomCodeLabel" class="text-amber-300">----</span>
-      </div>
+  <!-- Модал увеличенного QR-кода -->
+  <div id="qrModal" class="hidden">
+    <div class="qr-modal-box">
+      <h2 style="margin:0 0 6px; font-size:24px; font-weight:900;">Сканируйте камерой телефона</h2>
+      <p style="margin:0; color:#94a3b8; font-size:14px;">Код комнаты: <strong id="qrModalCode" style="color:#fde047; font-size:20px;">----</strong></p>
+      <div id="qrModalSvg"></div>
+      <button type="button" id="btnCloseQrModal" class="btn btn-primary" style="width:100%; justify-content:center; padding:14px; font-size:16px;">Закрыть</button>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- СКРИПТ: SUPABASE REALTIME + QRCODE + WEB AUDIO + 2.5D ARENA ENGINE    -->
-  <!-- ===================================================================== -->
+  <!-- Обратный отсчет 3-2-1 -->
+  <div id="countdownOverlay" class="hidden">
+    <div id="countdownText" class="countdown-num">3</div>
+  </div>
+
+  <!-- Экран победы раунда -->
+  <div id="victoryOverlay" class="hidden">
+    <div class="victory-card">
+      <div style="font-size:56px; margin-bottom:8px;">🏆</div>
+      <h2 id="winnerTitle" style="margin:0 0 8px; font-size:30px; font-weight:900;">ПОБЕДА ОТДЕЛА!</h2>
+      <p id="mvpTitle" style="margin:0 0 20px; font-size:17px; color:#fde047; font-weight:800;">👑 MVP раунда: —</p>
+      <button type="button" id="btnNextRound" class="btn btn-primary" style="width:100%; justify-content:center; padding:15px; font-size:17px;">🔥 Следующий раунд</button>
+    </div>
+  </div>
+
+  <!-- ==================== 3. ЭКРАН СМАРТФОНА ==================== -->
+  <div id="playerView" class="hidden">
+    <!-- Форма входа -->
+    <div id="joinScreen" class="join-card">
+      <h2>📱 Вход в игру</h2>
+      <p style="margin:0 0 12px; text-align:center; color:#94a3b8; font-size:13px;">Введите имя и выберите свой отдел</p>
+
+      <label class="field-label" for="playerNameInput">Ваше имя</label>
+      <input id="playerNameInput" class="text-input" type="text" placeholder="Например: Саша из Маркетинга" maxlength="16" />
+
+      <label class="field-label" for="roomCodeInput">Код комнаты</label>
+      <input id="roomCodeInput" class="text-input" type="text" inputmode="numeric" placeholder="4 цифры" maxlength="6" style="letter-spacing:4px; text-transform:uppercase;" />
+
+      <label class="field-label">Выберите команду</label>
+      <div class="team-pick-grid">
+        <button type="button" id="pickLeftBtn" class="team-pick-btn left active">🔵 Отдел Продаж</button>
+        <button type="button" id="pickRightBtn" class="team-pick-btn right">🔴 IT & Разработка</button>
+      </div>
+
+      <button type="button" id="btnJoinRoom" class="btn-join-submit">🚀 ВОЙТИ В БИТВУ</button>
+    </div>
+
+    <!-- Игровой пульт с одной гигантской кнопкой -->
+    <div id="controllerScreen" class="hidden">
+      <div class="player-hud">
+        <div class="player-hud-top">
+          <span id="hudPlayerName">Игрок</span>
+          <span id="hudClicksCount" style="color:#fde047;">Рывков: 0</span>
+        </div>
+        <div class="mini-tug-bar">
+          <div id="miniTugMarker" class="mini-tug-marker"></div>
+        </div>
+      </div>
+
+      <div id="playerEventBanner" class="player-event-pill">⏳ Ожидаем старт раунда на экране...</div>
+
+      <button type="button" id="pullBtn" class="team-left">
+        <span>💪 ТЯНУТЬ!</span>
+        <span id="pullSubText" class="pull-sub">Жми как можно быстрее!</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Supabase JS SDK (с резервным CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.__sbCdnFailed=true"></script>
+
   <script>
-    // ------------------------------------------------------------------------
-    // 1. ВСТРОЕННЫЕ КЛЮЧИ SUPABASE (АВТОПОДКЛЮЧЕНИЕ БЕЗ ФОРМ НАСТРОЙКИ)
-    // ------------------------------------------------------------------------
+  (function () {
+    "use strict";
+
+    // ==================== ВШИТЫЕ КЛЮЧИ SUPABASE ====================
     const SUPABASE_URL = "https://fudxdsurnoyiigenzvcp.supabase.co";
     const SUPABASE_KEY = "sb_publishable_jC5mc6--a8syWQ2mEocuug_6hSSJctK";
 
-    // ------------------------------------------------------------------------
-    // 2. ВСТРОЕННЫЙ СИНТЕЗАТОР ЗВУКОВЫХ ЭФФЕКТОВ (WEB AUDIO API)
-    // ------------------------------------------------------------------------
-    class SoundFX {
-      constructor() {
-        this.ctx = null;
-        this.enabled = true;
-        this.lastCreakTime = 0;
+    // ==================== 1. АВТОНОМНЫЙ ГЕНЕРАТОР QR-КОДА (SVG) ====================
+    // Полная реализация ISO/IEC 18004 (Byte mode, EC Level L, Mask 0, Versions 1-8)
+    const QRGen = (function () {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
       }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return EXP[LOG[a] + LOG[b]];
+      }
+
+      function rsGenPoly(deg) {
+        let poly = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          const factor = EXP[i];
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], factor);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsEncode(data, ecLen) {
+        const gen = rsGenPoly(ecLen);
+        const res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) {
+            for (let j = 1; j < gen.length; j++) {
+              res[i + j] ^= gfMul(gen[j], coef);
+            }
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      // Таблица параметров версий 1..8 для уровня коррекции L
+      // [version, size, totalDataBytes, ecBytesPerBlock, blocksCount, alignCenters, versionBits]
+      const VERSIONS = [
+        null,
+        [1, 21, 19, 7, 1, [], 0],
+        [2, 25, 34, 10, 1, [6, 18], 0],
+        [3, 29, 55, 15, 1, [6, 22], 0],
+        [4, 33, 80, 20, 1, [6, 26], 0],
+        [5, 37, 108, 26, 1, [6, 30], 0],
+        [6, 41, 136, 18, 2, [6, 34], 0],
+        [7, 45, 156, 20, 2, [6, 22, 38], 0x07c94],
+        [8, 49, 194, 24, 2, [6, 24, 42], 0x085bc]
+      ];
+
+      function buildMatrix(text) {
+        const bytes = new TextEncoder().encode(text);
+        let verIdx = 1;
+        while (verIdx < VERSIONS.length && bytes.length + 2 > VERSIONS[verIdx][2]) {
+          verIdx++;
+        }
+        if (verIdx >= VERSIONS.length) verIdx = VERSIONS.length - 1;
+
+        const [, size, totalData, ecPerBlock, numBlocks, alignCenters, versionBits] = VERSIONS[verIdx];
+        const maxPayload = totalData - 2;
+        const payload = bytes.slice(0, maxPayload);
+
+        // Формирование битового потока (Mode 0100 = Byte)
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+        pushBits(0b0100, 4);
+        pushBits(payload.length, 8);
+        for (let i = 0; i < payload.length; i++) pushBits(payload[i], 8);
+        pushBits(0, Math.min(4, totalData * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataBytes = new Uint8Array(totalData);
+        for (let i = 0; i < bits.length / 8; i++) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+          dataBytes[i] = b;
+        }
+        const pads = [0xec, 0x11];
+        for (let i = bits.length / 8, p = 0; i < totalData; i++, p ^= 1) {
+          dataBytes[i] = pads[p];
+        }
+
+        // Разбиение на блоки и Reed-Solomon
+        const blockSize = Math.floor(totalData / numBlocks);
+        const dataBlocks = [];
+        const ecBlocks = [];
+        for (let b = 0; b < numBlocks; b++) {
+          const slice = dataBytes.slice(b * blockSize, (b + 1) * blockSize);
+          dataBlocks.push(slice);
+          ecBlocks.push(rsEncode(slice, ecPerBlock));
+        }
+
+        const interleaved = [];
+        for (let i = 0; i < blockSize; i++) {
+          for (let b = 0; b < numBlocks; b++) interleaved.push(dataBlocks[b][i]);
+        }
+        for (let i = 0; i < ecPerBlock; i++) {
+          for (let b = 0; b < numBlocks; b++) interleaved.push(ecBlocks[b][i]);
+        }
+
+        const mod = Array.from({ length: size }, () => new Uint8Array(size));
+        const res = Array.from({ length: size }, () => new Uint8Array(size));
+
+        function setFunc(r, c, val) {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            mod[r][c] = val ? 1 : 0;
+            res[r][c] = 1;
+          }
+        }
+
+        function drawFinder(r0, c0) {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const in7 = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+              const inCore = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+              setFunc(r0 + dr, c0 + dc, in7 && (onBorder || inCore));
+            }
+          }
+        }
+
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        // Полосы синхронизации
+        for (let i = 8; i < size - 8; i++) {
+          setFunc(6, i, i % 2 === 0);
+          setFunc(i, 6, i % 2 === 0);
+        }
+
+        // Выравнивающие узоры
+        for (let i = 0; i < alignCenters.length; i++) {
+          for (let j = 0; j < alignCenters.length; j++) {
+            const cr = alignCenters[i];
+            const cc = alignCenters[j];
+            if (res[cr][cc]) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const isDark = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+                setFunc(cr + dr, cc + dc, isDark);
+              }
+            }
+          }
+        }
+
+        // Резервирование зон форматной информации (0x77C4 = EC L, Mask 0)
+        const fmt = 0x77c4;
+        for (let i = 0; i <= 5; i++) setFunc(8, i, (fmt >>> (14 - i)) & 1);
+        setFunc(8, 7, (fmt >>> 8) & 1);
+        setFunc(8, 8, (fmt >>> 7) & 1);
+        setFunc(7, 8, (fmt >>> 6) & 1);
+        for (let i = 0; i <= 5; i++) setFunc(5 - i, 8, (fmt >>> i) & 1);
+
+        for (let i = 0; i <= 6; i++) setFunc(size - 1 - i, 8, (fmt >>> (14 - i)) & 1);
+        setFunc(size - 8, 8, 1); // Dark module
+        for (let i = 0; i <= 7; i++) setFunc(8, size - 8 + i, (fmt >>> (7 - i)) & 1);
+
+        // Информация о версии (для V >= 7)
+        if (versionBits) {
+          for (let i = 0; i < 18; i++) {
+            const bit = (versionBits >>> i) & 1;
+            const r = Math.floor(i / 3);
+            const c = size - 11 + (i % 3);
+            setFunc(r, c, bit);
+            setFunc(c, r, bit);
+          }
+        }
+
+        // Зигзагообразное заполнение данных с маской 0: (r + c) % 2 === 0
+        let bitIdx = 0;
+        const totalBits = interleaved.length * 8;
+        let dirUp = true;
+        for (let col = size - 1; col > 0; col -= 2) {
+          if (col === 6) col--;
+          for (let step = 0; step < size; step++) {
+            const r = dirUp ? size - 1 - step : step;
+            for (let dc = 0; dc < 2; dc++) {
+              const c = col - dc;
+              if (!res[r][c]) {
+                let b = 0;
+                if (bitIdx < totalBits) {
+                  b = (interleaved[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+                  bitIdx++;
+                }
+                if ((r + c) % 2 === 0) b ^= 1;
+                mod[r][c] = b;
+              }
+            }
+          }
+          dirUp = !dirUp;
+        }
+
+        return { size, mod };
+      }
+
+      function toSVG(text) {
+        const { size, mod } = buildMatrix(text);
+        const quiet = 3;
+        const full = size + quiet * 2;
+        let paths = "";
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (mod[r][c]) {
+              paths += `M${c + quiet},${r + quiet}h1v1h-1z`;
+            }
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${full} ${full}" shape-rendering="crispEdges"><rect width="${full}" height="${full}" fill="#ffffff"/><path d="${paths}" fill="#0f172a"/></svg>`;
+      }
+
+      return { toSVG };
+    })();
+
+    // ==================== 2. ЗВУКОВОЙ СИНТЕЗАТОР (WEB AUDIO) ====================
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
       init() {
         if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
         }
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-      }
-      toggle() {
-        this.enabled = !this.enabled;
-        if (this.enabled) this.init();
-        return this.enabled;
-      }
-      playHorn() {
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      tone(freq, type, dur, vol = 0.14, slideTo = null) {
         if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        [220, 277.18, 329.63, 440].forEach((f) => {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(f * 0.96, now);
-          osc.frequency.exponentialRampToValueAtTime(f, now + 0.08);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.065, now + 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.72);
+          osc.stop(now + dur);
+        } catch (e) {}
+      },
+      horn() {
+        this.tone(220, "sawtooth", 0.45, 0.16, 215);
+        setTimeout(() => this.tone(277, "sawtooth", 0.55, 0.16, 270), 120);
+      },
+      beep(high = false) {
+        this.tone(high ? 880 : 440, "triangle", 0.18, 0.15);
+      },
+      pullTick() {
+        this.tone(150 + Math.random() * 80, "square", 0.04, 0.04);
+      },
+      splash() {
+        this.tone(320, "sawtooth", 0.5, 0.18, 55);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.tone(f, "triangle", 0.35, 0.16), i * 110);
         });
       }
-      playTick(pitch = 1) {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(180 * pitch, now);
-        osc.frequency.exponentialRampToValueAtTime(80, now + 0.06);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.07);
-      }
-      playRopeCreak() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        if (now - this.lastCreakTime < 0.5) return;
-        this.lastCreakTime = now;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        const base = 110 + Math.random() * 45;
-        osc.frequency.setValueAtTime(base, now);
-        osc.frequency.linearRampToValueAtTime(base * 1.32, now + 0.14);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.03, now + 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.3);
-      }
-      playCartoonFall() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, now);
-        osc.frequency.exponentialRampToValueAtTime(150, now + 1.15);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 1.25);
-      }
-      playSplash(isPaper = false) {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const bufferSize = this.ctx.sampleRate * 0.9;
-        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.28));
-        }
-        const noise = this.ctx.createBufferSource();
-        noise.buffer = buffer;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = isPaper ? 'bandpass' : 'lowpass';
-        filter.frequency.setValueAtTime(isPaper ? 1800 : 650, now);
-        filter.frequency.exponentialRampToValueAtTime(isPaper ? 900 : 180, now + 0.8);
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.35, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.ctx.destination);
-        noise.start(now);
-      }
-      playPowerUp() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(n, now + idx * 0.06);
-          gain.gain.setValueAtTime(0.11, now + idx * 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.22);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now + idx * 0.06);
-          osc.stop(now + idx * 0.06 + 0.24);
-        });
-      }
-      playVictoryFanfare() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const melody = [
-          { f: 523.25, t: 0, d: 0.14 },
-          { f: 659.25, t: 0.15, d: 0.14 },
-          { f: 783.99, t: 0.30, d: 0.14 },
-          { f: 1046.5, t: 0.46, d: 0.45 },
-          { f: 783.99, t: 0.94, d: 0.16 },
-          { f: 1046.5, t: 1.12, d: 0.65 }
-        ];
-        melody.forEach((m) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(m.f, now + m.t);
-          gain.gain.setValueAtTime(0.15, now + m.t);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + m.t + m.d);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now + m.t);
-          osc.stop(now + m.t + m.d + 0.02);
-        });
-      }
-    }
-    const sfx = new SoundFX();
-
-    // ------------------------------------------------------------------------
-    // 3. СОСТОЯНИЕ ИГРЫ И АРХЕТИПЫ 2.5D ПЕРСОНАЖЕЙ
-    // ------------------------------------------------------------------------
-    const ARCHETYPES = ['manager', 'it', 'diva', 'boss', 'intern'];
-    const SKIN_COLORS = ['#fed7aa', '#fde68a', '#fdba74', '#e0ac69', '#f1c27d'];
-    const HAIR_COLORS = ['#1e293b', '#78350f', '#b45309', '#d97706', '#475569', '#991b1b'];
-
-    const state = {
-      role: 'select', // 'select' | 'host' | 'mobile'
-      roomCode: '',
-      isSupabaseConnected: false,
-
-      leftName: 'Отдел продаж',
-      rightName: 'Айтишники',
-      pitTheme: 'coffee', // 'coffee' | 'mud' | 'papers'
-      roundDurationSec: 0, // 0 = бесконечно (до падения в яму), либо 30 / 45 / 60
-      roundTimeRemaining: 0,
-      winsToWin: 2,
-      autoEventsEnabled: true,
-      testBotsEnabled: false,
-
-      // Счет и фаза матча
-      leftScore: 0,
-      rightScore: 0,
-      roundNumber: 1,
-      phase: 'lobby', // 'lobby' | 'countdown' | 'playing' | 'slowmo' | 'round_over' | 'match_end'
-
-      // Физика каната (-100 = победа Левых, +100 = победа Правых)
-      ropePos: 0,
-      ropeVel: 0,
-      leftPullForce: 0,
-      rightPullForce: 0,
-      ropeTension: 0,
-      cameraShake: 0,
-      timeScale: 1.0,
-      slowMoTimer: 0,
-      winnerSide: null,
-
-      // Автоматические корпоративные события каждые 10-12 сек
-      eventCountdown: 10.5,
-      activeEvent: null, // null | 'espresso_2x' | 'spilled_latte' | 'annual_bonus' | 'urgent_zoom'
-      activeEventSide: null,
-      activeEventTimer: 0,
-      lastRoomSyncTime: 0,
-
-      // Статистика игроков из Presence + join_announce + Broadcast 'pull'
-      playerStatsMap: new Map(), // playerId -> { id, name, team, archetypeIndex, totalTaps, roundTaps, recentImpulse }
-      allRoomPlayers: [],
-      lastMvpPlayerId: '',
-      lastMvpName: '',
-      lastMvpTaps: 0,
-
-      // 2.5D Персонажи на арене
-      leftCharacters: [],
-      rightCharacters: [],
-      crowdSpectators: [],
-      particles: [],
-      time: 0,
-
-      // Состояние мобильного клиента
-      mobileSelectedSide: 'left',
-      mobilePlayerName: '',
-      mobilePlayerId: '',
-      mobileArchetypeIndex: 0,
-      mobileJoined: false,
-      mobileMyTotalTaps: 0,
-      mobileMyRoundTaps: 0,
-      mobilePendingBatch: 0,
-      mobileRoomData: null
     };
 
-    // ------------------------------------------------------------------------
-    // 4. ИНИЦИАЛИЗАЦИЯ 2.5D CANVAS И ПЕРСПЕКТИВНОЙ ПРОЕКЦИИ
-    // ------------------------------------------------------------------------
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    let W = window.innerWidth;
-    let H = window.innerHeight;
+    // ==================== 3. СОСТОЯНИЕ ИГРЫ ====================
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramRoom = (urlParams.get("room") || "").replace(/[^0-9A-Za-z]/g, "").slice(0, 6).toUpperCase();
+
+    const state = {
+      role: null, // "host" | "player"
+      roomCode: paramRoom || String(Math.floor(1000 + Math.random() * 9000)),
+      myId: "u_" + Math.random().toString(36).slice(2, 10),
+      myName: "",
+      myTeam: "left",
+      myClicks: 0,
+      pendingClicks: 0,
+
+      teams: {
+        left: "Отдел Продаж",
+        right: "IT & Разработка"
+      },
+      scores: { left: 0, right: 0 },
+      phase: "lobby", // "lobby" | "countdown" | "playing" | "ko" | "victory"
+      ropePos: 0, // -100 (победа левых) .. +100 (победа правых)
+      ropeVel: 0,
+      duration: 45,
+      timeLeft: 45,
+      pitType: "coffee",
+      eventsEnabled: true,
+      activeEvent: null, // { id, label, multLeft, multRight, slip, endsAt }
+      winnerSide: null,
+
+      players: new Map(), // id -> { id, name, team, clicks, lastPullAt, archetype, isBot }
+      particles: [],
+      confetti: [],
+      splashes: [],
+      seenPackets: new Set()
+    };
+
+    // ==================== 4. СЕТЕВОЙ МОСТ (SUPABASE + LOCAL BROADCAST) ====================
+    let sbClient = null;
+    let sbChannel = null;
+    let localChannel = null;
+    let netConnected = false;
+
+    function updateNetBadge(ok, text) {
+      netConnected = ok;
+      const dot = document.getElementById("netDot");
+      const label = document.getElementById("netStatusText");
+      if (dot) dot.classList.toggle("online", ok);
+      if (label) label.textContent = text;
+    }
+
+    function sendPacket(event, payload) {
+      const msg = {
+        pid: state.myId + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        sender: state.myId,
+        event,
+        payload
+      };
+      if (localChannel) {
+        try { localChannel.postMessage(msg); } catch (e) {}
+      }
+      if (sbChannel && netConnected) {
+        try {
+          sbChannel.send({ type: "broadcast", event: "game_msg", payload: msg });
+        } catch (e) {}
+      }
+    }
+
+    function handleIncomingPacket(msg) {
+      if (!msg || !msg.pid || msg.sender === state.myId) return;
+      if (state.seenPackets.has(msg.pid)) return;
+      state.seenPackets.add(msg.pid);
+      if (state.seenPackets.size > 600) {
+        const first = state.seenPackets.values().next().value;
+        state.seenPackets.delete(first);
+      }
+
+      const { event, payload } = msg;
+
+      if (state.role === "host") {
+        if (event === "join") {
+          registerPlayer(payload.id, payload.name, payload.team, false);
+          broadcastHostState();
+        } else if (event === "pull") {
+          applyPlayerPull(payload.id, payload.name, payload.team, payload.count || 1);
+        }
+      } else if (state.role === "player") {
+        if (event === "state") {
+          state.teams.left = payload.teams.left;
+          state.teams.right = payload.teams.right;
+          state.phase = payload.phase;
+          state.ropePos = payload.ropePos;
+          state.activeEvent = payload.activeEvent;
+          state.winnerSide = payload.winnerSide;
+          syncPlayerUI();
+        }
+      }
+    }
+
+    function connectRoom(roomCode) {
+      state.roomCode = roomCode.toUpperCase();
+      if (localChannel) {
+        try { localChannel.close(); } catch (e) {}
+      }
+      if ("BroadcastChannel" in window) {
+        localChannel = new BroadcastChannel("tug25d_room_" + state.roomCode);
+        localChannel.onmessage = (ev) => handleIncomingPacket(ev.data);
+      }
+
+      const tryInitSupabase = () => {
+        if (!window.supabase || !window.supabase.createClient) {
+          updateNetBadge(false, "Загрузка модуля сети...");
+          setTimeout(tryInitSupabase, 700);
+          return;
+        }
+        try {
+          if (!sbClient) {
+            sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          }
+          if (sbChannel) {
+            sbClient.removeChannel(sbChannel);
+          }
+          sbChannel = sbClient.channel("tug-of-war-" + state.roomCode, {
+            config: { broadcast: { self: false, ack: false } }
+          });
+
+          sbChannel
+            .on("broadcast", { event: "game_msg" }, ({ payload }) => {
+              handleIncomingPacket(payload);
+            })
+            .subscribe((status) => {
+              if (status === "SUBSCRIBED") {
+                updateNetBadge(true, "Supabase Онлайн");
+                if (state.role === "player" && state.myName) {
+                  sendPacket("join", { id: state.myId, name: state.myName, team: state.myTeam });
+                } else if (state.role === "host") {
+                  broadcastHostState();
+                }
+              } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+                updateNetBadge(false, "Переподключение...");
+              }
+            });
+        } catch (err) {
+          console.error("Supabase init error:", err);
+          updateNetBadge(false, "Локальный режим");
+        }
+      };
+
+      tryInitSupabase();
+    }
+
+    // ==================== 5. ЛОГИКА ПРОЕКТОРА (HOST) ====================
+    function registerPlayer(id, name, team, isBot = false) {
+      const existing = state.players.get(id);
+      if (existing) {
+        existing.name = name || existing.name;
+        existing.team = team || existing.team;
+      } else {
+        state.players.set(id, {
+          id,
+          name: (name || "Гость").slice(0, 16),
+          team: team === "right" ? "right" : "left",
+          clicks: 0,
+          lastPullAt: 0,
+          archetype: Math.floor(Math.random() * 5),
+          isBot
+        });
+      }
+      updateLobbyCounts();
+    }
+
+    function updateLobbyCounts() {
+      let l = 0, r = 0;
+      state.players.forEach((p) => (p.team === "left" ? l++ : r++));
+      document.getElementById("leftCountLabel").textContent = `🔵 ${l} игр.`;
+      document.getElementById("rightCountLabel").textContent = `${r} игр. 🔴`;
+    }
+
+    function applyPlayerPull(id, name, team, count) {
+      if (!state.players.has(id)) {
+        registerPlayer(id, name, team, false);
+      }
+      const p = state.players.get(id);
+      const safeCount = Math.min(12, Math.max(1, Number(count) || 1));
+      p.clicks += safeCount;
+      p.lastPullAt = performance.now();
+
+      if (state.phase !== "playing") return;
+
+      let mult = 1;
+      if (state.activeEvent) {
+        if (state.activeEvent.id === "coffee") mult = 2;
+        if (state.activeEvent.id === "latte") mult = 0.45;
+        if (state.activeEvent.id === "bonus") mult = 1.6;
+      }
+
+      // Балансировка: если в одной команде меньше игроков, каждый их клик чуть сильнее
+      let lCount = 0, rCount = 0;
+      state.players.forEach((pl) => (pl.team === "left" ? lCount++ : rCount++));
+      const balanceFactor = p.team === "left"
+        ? Math.max(0.7, Math.min(1.6, (rCount || 1) / (lCount || 1)))
+        : Math.max(0.7, Math.min(1.6, (lCount || 1) / (rCount || 1)));
+
+      const impulse = safeCount * 0.42 * mult * balanceFactor;
+      if (p.team === "left") {
+        state.ropeVel -= impulse;
+      } else {
+        state.ropeVel += impulse;
+      }
+
+      if (Math.random() < 0.35) SoundFX.pullTick();
+    }
+
+    function broadcastHostState() {
+      if (state.role !== "host") return;
+      sendPacket("state", {
+        teams: state.teams,
+        phase: state.phase,
+        ropePos: state.ropePos,
+        activeEvent: state.activeEvent ? { id: state.activeEvent.id, label: state.activeEvent.label } : null,
+        winnerSide: state.winnerSide
+      });
+    }
+
+    function renderHostQR() {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const joinUrl = `${baseUrl}?room=${state.roomCode}`;
+      const svg = QRGen.toSVG(joinUrl);
+      document.getElementById("qrBox").innerHTML = svg;
+      document.getElementById("qrModalSvg").innerHTML = svg;
+      document.getElementById("roomCodeText").textContent = state.roomCode;
+      document.getElementById("qrModalCode").textContent = state.roomCode;
+      return joinUrl;
+    }
+
+    function startHostMode() {
+      state.role = "host";
+      document.getElementById("roleScreen").classList.add("hidden");
+      document.getElementById("playerView").classList.add("hidden");
+      document.getElementById("hostView").classList.remove("hidden");
+
+      renderHostQR();
+      connectRoom(state.roomCode);
+
+      // Периодическая синхронизация состояния для новых подключившихся телефонов
+      setInterval(() => {
+        if (state.role === "host") broadcastHostState();
+      }, 1200);
+    }
+
+    function startRoundSequence() {
+      if (state.phase === "countdown" || state.phase === "playing") return;
+      document.getElementById("victoryOverlay").classList.add("hidden");
+
+      // Если игроков совсем нет, автоматически добавим по 4 офисных бойца для демонстрации
+      if (state.players.size === 0) {
+        addTestBots();
+      }
+
+      state.players.forEach((p) => (p.clicks = 0));
+      state.ropePos = 0;
+      state.ropeVel = 0;
+      state.winnerSide = null;
+      state.activeEvent = null;
+      document.getElementById("eventBanner").classList.add("hidden");
+
+      state.duration = Number(document.getElementById("selectDuration").value);
+      state.timeLeft = state.duration;
+      updateTimerLabel();
+
+      state.phase = "countdown";
+      broadcastHostState();
+
+      const overlay = document.getElementById("countdownOverlay");
+      const textEl = document.getElementById("countdownText");
+      overlay.classList.remove("hidden");
+
+      let step = 3;
+      textEl.textContent = "3";
+      SoundFX.beep(false);
+
+      const iv = setInterval(() => {
+        step--;
+        if (step > 0) {
+          textEl.textContent = String(step);
+          textEl.style.animation = "none";
+          void textEl.offsetWidth;
+          textEl.style.animation = "pulseBeat 0.5s ease-out";
+          SoundFX.beep(false);
+        } else if (step === 0) {
+          textEl.textContent = "ТЯНИ!";
+          textEl.style.animation = "none";
+          void textEl.offsetWidth;
+          textEl.style.animation = "pulseBeat 0.5s ease-out";
+          SoundFX.horn();
+          state.phase = "playing";
+          broadcastHostState();
+        } else {
+          clearInterval(iv);
+          overlay.classList.add("hidden");
+        }
+      }, 750);
+    }
+
+    function resetRound() {
+      state.phase = "lobby";
+      state.ropePos = 0;
+      state.ropeVel = 0;
+      state.activeEvent = null;
+      state.winnerSide = null;
+      state.duration = Number(document.getElementById("selectDuration").value);
+      state.timeLeft = state.duration;
+      updateTimerLabel();
+      document.getElementById("eventBanner").classList.add("hidden");
+      document.getElementById("victoryOverlay").classList.add("hidden");
+      document.getElementById("countdownOverlay").classList.add("hidden");
+      broadcastHostState();
+    }
+
+    function addTestBots() {
+      const leftNames = ["Оля (Продажи)", "Макс (Лиды)", "Катя (CRM)", "Дима (Холодные)"];
+      const rightNames = ["Артём (Backend)", "Лена (QA)", "Игорь (DevOps)", "Саша (Frontend)"];
+      leftNames.forEach((n, i) => registerPlayer("bot_l_" + i, n, "left", true));
+      rightNames.forEach((n, i) => registerPlayer("bot_r_" + i, n, "right", true));
+    }
+
+    function updateTimerLabel() {
+      const el = document.getElementById("timerDisplay");
+      el.textContent = state.duration === 0 ? "⏱ ∞" : `⏱ ${Math.ceil(state.timeLeft)}с`;
+    }
+
+    const CORP_EVENTS = [
+      { id: "coffee", label: "☕ ДВОЙНОЙ ЭСПРЕССО! СИЛА КЛИКА x2!" },
+      { id: "latte", label: "🍌 ПРОЛИТЫЙ ЛАТТЕ! ПОЛ СКОЛЬЗКИЙ!" },
+      { id: "bonus", label: "💰 ГОДОВАЯ ПРЕМИЯ! СУПЕР-РЫВОК!" },
+      { id: "zoom", label: "📞 СРОЧНЫЙ СОЗВОН! ДЕРЖИТЕ КАНАТ!" }
+    ];
+
+    function triggerRandomEvent() {
+      if (!state.eventsEnabled || state.phase !== "playing" || state.activeEvent) return;
+      const ev = CORP_EVENTS[Math.floor(Math.random() * CORP_EVENTS.length)];
+      state.activeEvent = { ...ev, endsAt: performance.now() + 6500 };
+      const banner = document.getElementById("eventBanner");
+      banner.textContent = ev.label;
+      banner.classList.remove("hidden");
+      SoundFX.beep(true);
+      broadcastHostState();
+    }
+
+    function finishRound(winner) {
+      if (state.phase === "ko" || state.phase === "victory") return;
+      state.winnerSide = winner;
+      state.phase = "ko";
+      state.scores[winner]++;
+      document.getElementById("scoreLeft").textContent = state.scores.left;
+      document.getElementById("scoreRight").textContent = state.scores.right;
+      document.getElementById("eventBanner").classList.add("hidden");
+      state.activeEvent = null;
+
+      SoundFX.splash();
+      spawnPitSplash(winner === "left" ? 1 : -1);
+      spawnConfetti();
+      broadcastHostState();
+
+      setTimeout(() => {
+        state.phase = "victory";
+        broadcastHostState();
+
+        let mvp = null;
+        state.players.forEach((p) => {
+          if (!mvp || p.clicks > mvp.clicks) mvp = p;
+        });
+
+        const winName = winner === "left" ? state.teams.left : state.teams.right;
+        const titleEl = document.getElementById("winnerTitle");
+        titleEl.textContent = `ПОБЕДА: ${winName.toUpperCase()}!`;
+        titleEl.style.color = winner === "left" ? "#60a5fa" : "#fb7185";
+
+        document.getElementById("mvpTitle").textContent = mvp && mvp.clicks > 0
+          ? `👑 MVP раунда: ${mvp.name} (${mvp.clicks} рывков!)`
+          : "👑 Отличная командная работа!";
+
+        document.getElementById("victoryOverlay").classList.remove("hidden");
+        SoundFX.win();
+      }, 1600);
+    }
+
+    // ==================== 6. ЛОГИКА СМАРТФОНА (PLAYER) ====================
+    function startPlayerMode() {
+      state.role = "player";
+      document.getElementById("roleScreen").classList.add("hidden");
+      document.getElementById("hostView").classList.add("hidden");
+      document.getElementById("playerView").classList.remove("hidden");
+
+      const codeInput = document.getElementById("roomCodeInput");
+      if (paramRoom) {
+        codeInput.value = paramRoom;
+        connectRoom(paramRoom);
+      } else {
+        codeInput.value = "";
+      }
+    }
+
+    function syncPlayerUI() {
+      const pickL = document.getElementById("pickLeftBtn");
+      const pickR = document.getElementById("pickRightBtn");
+      if (pickL) pickL.textContent = "🔵 " + state.teams.left;
+      if (pickR) pickR.textContent = "🔴 " + state.teams.right;
+
+      const marker = document.getElementById("miniTugMarker");
+      if (marker) {
+        const pct = 50 + Math.max(-46, Math.min(46, state.ropePos * 0.46));
+        marker.style.left = pct + "%";
+      }
+
+      const evBanner = document.getElementById("playerEventBanner");
+      const pullBtn = document.getElementById("pullBtn");
+      const subText = document.getElementById("pullSubText");
+
+      if (!evBanner || !pullBtn) return;
+
+      pullBtn.classList.remove("event-coffee", "event-latte");
+
+      if (state.phase === "lobby") {
+        evBanner.textContent = "⏳ Ожидаем старт раунда на экране...";
+        subText.textContent = "Можно разминать палец!";
+      } else if (state.phase === "countdown") {
+        evBanner.textContent = "🚦 ПРИГОТОВЬТЕСЬ! ОБРАТНЫЙ ОТСЧЁТ!";
+        subText.textContent = "Сейчас начнётся!";
+      } else if (state.phase === "playing") {
+        if (state.activeEvent) {
+          evBanner.textContent = state.activeEvent.label;
+          if (state.activeEvent.id === "coffee" || state.activeEvent.id === "bonus") {
+            pullBtn.classList.add("event-coffee");
+            subText.textContent = "🔥 ТУРБО-РЕЖИМ! ЖМИ БЫСТРЕЕ!";
+          } else if (state.activeEvent.id === "latte") {
+            pullBtn.classList.add("event-latte");
+            subText.textContent = "💦 СКОЛЬЗКО! НЕ СДАВАЙСЯ!";
+          } else {
+            subText.textContent = "💪 ТЯНИ ЗА СВОЙ ОТДЕЛ!";
+          }
+        } else {
+          evBanner.textContent = "🔥 РАУНД ИДЁТ! ТЯНИ КАНАТ!";
+          subText.textContent = "Жми по экрану как можно быстрее!";
+        }
+      } else if (state.phase === "ko" || state.phase === "victory") {
+        const won = state.winnerSide === state.myTeam;
+        evBanner.textContent = won ? "🏆 ВАША КОМАНДА ПОБЕДИЛА!" : "💦 ВЫ УЛЕТЕЛИ В ЯМУ!";
+        subText.textContent = `Ваш результат: ${state.myClicks} рывков`;
+      }
+    }
+
+    function spawnTapSpark(x, y, text) {
+      const el = document.createElement("div");
+      el.className = "tap-spark";
+      el.textContent = text;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 650);
+    }
+
+    // Отправка накопленных нажатий пакетами каждые 100 мс (выдерживает 50+ игроков)
+    setInterval(() => {
+      if (state.role === "player" && state.pendingClicks > 0) {
+        const batch = state.pendingClicks;
+        state.pendingClicks = 0;
+        sendPacket("pull", {
+          id: state.myId,
+          name: state.myName,
+          team: state.myTeam,
+          count: batch
+        });
+      }
+    }, 100);
+
+    // ==================== 7. 2.5D ОТРИСОВКА АРЕНЫ (CANVAS) ====================
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
 
     function resizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
-    function project25D(wx, wy, wz) {
-      const depthFactor = 1 - wz * 0.28;
-      const baseScale = Math.min(W / 1280, H / 720);
-      const scale = Math.max(0.45, baseScale * depthFactor);
-      const groundY = H * 0.64 - wz * (H * 0.17);
-      const sx = W * 0.5 + wx * scale;
-      const sy = groundY - wy * scale;
-      return { x: sx, y: sy, scale };
-    }
-
-    function buildCrowdSpectators() {
-      state.crowdSpectators = [];
-      const colors = ['#38bdf8', '#fb7185', '#facc15', '#4ade80', '#c084fc', '#f97316'];
-      for (let row = 0; row < 3; row++) {
-        const count = 26 + row * 4;
-        for (let i = 0; i < count; i++) {
-          const xNorm = -0.92 + (i / (count - 1)) * 1.84;
-          if (Math.abs(xNorm) < 0.08) continue;
-          state.crowdSpectators.push({
-            xNorm,
-            row,
-            phase: Math.random() * Math.PI * 2,
-            color: colors[(i + row) % colors.length],
-            hasFlag: i % 5 === 0
-          });
-        }
-      }
-    }
-
-    function syncArenaCharactersFromPlayers() {
-      const makeChar = (p, side, idx, isBot = false) => {
-        const isLeft = side === 'left';
-        const row = idx % 3;
-        const col = Math.floor(idx / 3);
-        const z = (row - 1) * 0.24;
-        const baseDist = 145 + col * 58 + (row % 2) * 18;
-        const baseOffset = isLeft ? -baseDist : baseDist;
-        const archIdx = (p.archetypeIndex ?? idx) % ARCHETYPES.length;
-        return {
-          id: p.id,
-          name: p.name,
-          side,
-          index: idx,
-          isBot,
-          archetype: ARCHETYPES[archIdx],
-          skinColor: SKIN_COLORS[idx % SKIN_COLORS.length],
-          hairColor: HAIR_COLORS[(idx * 2 + archIdx) % HAIR_COLORS.length],
-          baseOffset,
-          x: baseOffset,
-          y: 0,
-          z,
-          vx: 0,
-          vy: 0,
-          rotation: 0,
-          leanAngle: isLeft ? -0.25 : 0.25,
-          stepPhase: idx * 0.9,
-          personalEffort: 0,
-          status: 'pulling'
-        };
-      };
-
-      const leftList = state.allRoomPlayers.filter(p => p.team === 'left');
-      const rightList = state.allRoomPlayers.filter(p => p.team === 'right');
-
-      const showDemoBots = state.role === 'select' || state.testBotsEnabled;
-
-      if (showDemoBots) {
-        const leftBotNames = ['Саша IT', 'Оля HR', 'Игорь PR', 'Макс Босс', 'Катя Фин'];
-        const rightBotNames = ['Дима Dev', 'Лена QA', 'Артем PM', 'Юля UX', 'Влад Ops'];
-        while (leftList.length < 5) {
-          const i = leftList.length;
-          leftList.push({ id: `bot_l_${i}`, name: leftBotNames[i % leftBotNames.length], team: 'left', archetypeIndex: i, isBot: true });
-        }
-        while (rightList.length < 5) {
-          const i = rightList.length;
-          rightList.push({ id: `bot_r_${i}`, name: rightBotNames[i % rightBotNames.length], team: 'right', archetypeIndex: (i + 1) % 5, isBot: true });
-        }
-      }
-
-      state.leftCharacters = leftList.map((p, idx) => makeChar(p, 'left', idx, !!p.isBot));
-      state.rightCharacters = rightList.map((p, idx) => makeChar(p, 'right', idx, !!p.isBot));
-    }
-
-    // ------------------------------------------------------------------------
-    // 5. УПРАВЛЕНИЕ SUPABASE REALTIME (BROADCAST + PRESENCE, БЕЗ SQL-ТАБЛИЦ)
-    // ------------------------------------------------------------------------
-    let supabaseClient = null;
-    let realtimeChannel = null;
-
-    const clientSessionId = sessionStorage.getItem('tug_client_id') || (() => {
-      const id = (typeof crypto !== 'undefined' && crypto.randomUUID)
-        ? crypto.randomUUID()
-        : 'p_' + Math.random().toString(36).slice(2) + Date.now();
-      sessionStorage.setItem('tug_client_id', id);
-      return id;
-    })();
-
-    function getSupabaseClient() {
-      if (!supabaseClient && window.supabase && typeof window.supabase.createClient === 'function') {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-          realtime: {
-            params: {
-              eventsPerSecond: 30
-            }
-          }
-        });
-      }
-      return supabaseClient;
-    }
-
-    function setHostSupabaseStatus(statusType, text) {
-      const pill = document.getElementById('hostSupaStatusPill');
-      const dot = document.getElementById('hudSupaDot');
-
-      if (statusType === 'connecting') {
-        pill.className = 'inline-block px-3 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/50 text-orange-300 text-xs font-extrabold animate-pulse';
-        pill.textContent = text || '🟠 Подключение к Supabase...';
-        dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-orange-400 animate-ping';
-      } else if (statusType === 'connected') {
-        pill.className = 'inline-block px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold';
-        pill.textContent = text || `🟢 Supabase подключен • Комната ${state.roomCode}`;
-        dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-400';
-      } else {
-        pill.className = 'inline-block px-3 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-extrabold';
-        pill.textContent = text || '🔴 Ошибка соединения с Supabase';
-        dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-rose-500';
-      }
-    }
-
-    function setMobileSupabaseStatus(statusType, text) {
-      const badge = document.getElementById('mobileConnStatusBadge');
-      const lookup = document.getElementById('mobileRoomLookupStatus');
-      if (statusType === 'connecting') {
-        badge.className = 'mb-3 px-3 py-1.5 rounded-xl bg-orange-500/20 border border-orange-400/50 text-orange-300 text-xs font-extrabold text-center animate-pulse';
-        badge.textContent = text || '🟠 Подключение к комнате...';
-      } else if (statusType === 'connected') {
-        badge.className = 'mb-3 px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold text-center';
-        badge.textContent = text || `🟢 Комната #${state.roomCode} готова!`;
-        lookup.textContent = '✅ Связь с экраном проектора установлена!';
-        lookup.className = 'text-xs font-bold text-emerald-400 mt-1 text-center';
-      } else if (statusType === 'error') {
-        badge.className = 'mb-3 px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-extrabold text-center';
-        badge.textContent = text || '🔴 Ошибка подключения к комнате';
-      } else {
-        badge.className = 'mb-3 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold text-center';
-        badge.textContent = text || '🟡 Введите 4-значный код комнаты с экрана';
-      }
-    }
-
-    function buildCleanInviteUrl() {
-      return `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
-    }
-
-    function renderHostInviteQRCode() {
-      const canvasEl = document.getElementById('qrCanvas');
-      const joinUrl = buildCleanInviteUrl();
-      if (window.QRCode && typeof window.QRCode.toCanvas === 'function') {
-        window.QRCode.toCanvas(canvasEl, joinUrl, {
-          width: 196,
-          margin: 2,
-          errorCorrectionLevel: 'M',
-          color: {
-            dark: '#0f172a',
-            light: '#ffffff'
-          }
-        }, (err) => {
-          if (err) console.error('QR render error:', err);
+    function spawnPitSplash(dir) {
+      const cx = window.innerWidth * 0.5;
+      const cy = window.innerHeight * 0.67;
+      for (let i = 0; i < 45; i++) {
+        state.splashes.push({
+          x: cx + (Math.random() - 0.5) * 90,
+          y: cy,
+          vx: (Math.random() - 0.5) * 14 + dir * 3,
+          vy: -Math.random() * 14 - 4,
+          size: 5 + Math.random() * 9,
+          life: 1
         });
       }
     }
 
-    // ------------------------------------------------------------------------
-    // 6. ЛОГИКА ВЕДУЩЕГО (АВТОПОДКЛЮЧЕНИЕ SUPABASE REALTIME + BROADCAST + PRESENCE)
-    // ------------------------------------------------------------------------
-    function openHostRole() {
-      state.role = 'host';
-      document.getElementById('roleSelectModal').classList.add('hidden');
-      document.getElementById('hostInterface').classList.remove('hidden');
-
-      if (!state.roomCode) {
-        state.roomCode = String(Math.floor(1000 + Math.random() * 9000));
-      }
-      document.getElementById('hudRoomCode').textContent = state.roomCode;
-      document.getElementById('lobbyRoomCodeBig').textContent = state.roomCode;
-
-      syncArenaCharactersFromPlayers();
-      renderHostInviteQRCode();
-      connectHostSupabase();
-    }
-
-    async function connectHostSupabase() {
-      const client = getSupabaseClient();
-      if (!client) {
-        setHostSupabaseStatus('error', '🔴 Ошибка загрузки Supabase SDK');
-        return;
-      }
-
-      setHostSupabaseStatus('connecting', '🟠 Подключение к Supabase...');
-
-      try {
-        if (realtimeChannel) {
-          await client.removeChannel(realtimeChannel);
-          realtimeChannel = null;
-        }
-
-        const hostKey = `host_${clientSessionId}`;
-        realtimeChannel = client.channel(`tug-of-war-${state.roomCode}`, {
-          config: {
-            broadcast: { self: false },
-            presence: { key: hostKey }
-          }
-        });
-
-        const upsertConnectedPlayer = (info) => {
-          if (!info || !info.playerId) return;
-          const existingStat = state.playerStatsMap.get(info.playerId);
-          if (existingStat) {
-            existingStat.name = info.name || existingStat.name;
-            existingStat.team = info.team === 'right' ? 'right' : 'left';
-          } else {
-            state.playerStatsMap.set(info.playerId, {
-              id: info.playerId,
-              name: info.name || 'Гость',
-              team: info.team === 'right' ? 'right' : 'left',
-              archetypeIndex: info.archetypeIndex ?? Math.floor(Math.random() * ARCHETYPES.length),
-              totalTaps: 0,
-              roundTaps: 0,
-              recentImpulse: 0
-            });
-          }
-        };
-
-        // 1. Presence: список активных игроков
-        realtimeChannel.on('presence', { event: 'sync' }, () => {
-          const presenceState = realtimeChannel.presenceState();
-          const activePlayers = [];
-
-          Object.keys(presenceState).forEach((pKey) => {
-            const entries = presenceState[pKey];
-            if (!entries || entries.length === 0) return;
-            const info = entries[entries.length - 1];
-            if (info && info.role === 'player' && info.playerId) {
-              activePlayers.push({
-                id: info.playerId,
-                name: info.name || 'Гость',
-                team: info.team === 'right' ? 'right' : 'left',
-                archetypeIndex: info.archetypeIndex ?? 0
-              });
-              upsertConnectedPlayer(info);
-            }
-          });
-
-          state.allRoomPlayers = activePlayers;
-          updateLobbyPlayersUI();
-          syncArenaCharactersFromPlayers();
-          broadcastGameState();
-        });
-
-        // 2. Broadcast 'join_announce': мгновенное добавление игрока и отправка названий команд
-        realtimeChannel.on('broadcast', { event: 'join_announce' }, ({ payload }) => {
-          if (!payload) return;
-          if (payload.role === 'player' && payload.playerId) {
-            upsertConnectedPlayer(payload);
-            const idx = state.allRoomPlayers.findIndex(p => p.id === payload.playerId);
-            const playerObj = {
-              id: payload.playerId,
-              name: payload.name || 'Гость',
-              team: payload.team === 'right' ? 'right' : 'left',
-              archetypeIndex: payload.archetypeIndex ?? 0
-            };
-            if (idx === -1) state.allRoomPlayers.push(playerObj);
-            else state.allRoomPlayers[idx] = playerObj;
-
-            updateLobbyPlayersUI();
-            syncArenaCharactersFromPlayers();
-          }
-          broadcastGameState();
-        });
-
-        // 3. Broadcast 'pull': пакетные нажатия со смартфонов каждые 100 мс
-        realtimeChannel.on('broadcast', { event: 'pull' }, ({ payload }) => {
-          if (!payload || !payload.playerId) return;
-          const taps = Math.max(1, Number(payload.taps) || 1);
-          const team = payload.team === 'right' ? 'right' : 'left';
-          const name = payload.name || 'Гость';
-
-          let stat = state.playerStatsMap.get(payload.playerId);
-          if (!stat) {
-            stat = {
-              id: payload.playerId,
-              name,
-              team,
-              archetypeIndex: Math.floor(Math.random() * ARCHETYPES.length),
-              totalTaps: 0,
-              roundTaps: 0,
-              recentImpulse: 0
-            };
-            state.playerStatsMap.set(payload.playerId, stat);
-          }
-
-          stat.name = name;
-          stat.team = team;
-
-          if (!state.allRoomPlayers.some(p => p.id === payload.playerId)) {
-            state.allRoomPlayers.push({
-              id: payload.playerId,
-              name,
-              team,
-              archetypeIndex: stat.archetypeIndex
-            });
-            updateLobbyPlayersUI();
-            syncArenaCharactersFromPlayers();
-          }
-
-          if (state.phase === 'playing') {
-            const mult = (state.activeEvent === 'espresso_2x') ? 2.0 : 1.0;
-            stat.totalTaps += taps;
-            stat.roundTaps += taps;
-            stat.recentImpulse = Math.min(2.6, stat.recentImpulse + taps * 0.34 * mult);
-
-            if (team === 'left') {
-              state.leftPullForce = Math.min(4.8, state.leftPullForce + taps * 0.24 * mult);
-            } else {
-              state.rightPullForce = Math.min(4.8, state.rightPullForce + taps * 0.24 * mult);
-            }
-            sfx.playTick(team === 'left' ? 1.06 : 0.94);
-          }
-        });
-
-        realtimeChannel.subscribe(async (status) => {
-          if (status === 'SUBSCRIBED') {
-            state.isSupabaseConnected = true;
-            setHostSupabaseStatus('connected', `🟢 Подключено к Supabase • Комната ${state.roomCode}`);
-
-            await realtimeChannel.track({
-              role: 'host',
-              roomCode: state.roomCode,
-              onlineAt: Date.now()
-            });
-            broadcastGameState();
-          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            state.isSupabaseConnected = false;
-            setHostSupabaseStatus('error', '🔴 Ошибка соединения с Supabase');
-          }
-        });
-      } catch (e) {
-        state.isSupabaseConnected = false;
-        setHostSupabaseStatus('error', '🔴 Ошибка: ' + (e.message || String(e)));
-      }
-    }
-
-    function broadcastGameState(extra = {}) {
-      if (!realtimeChannel || !state.isSupabaseConnected || state.role !== 'host') return;
-
-      const roundScores = {};
-      state.playerStatsMap.forEach((stat, id) => {
-        roundScores[id] = { team: stat.team, roundTaps: stat.roundTaps };
-      });
-
-      realtimeChannel.send({
-        type: 'broadcast',
-        event: 'game_state',
-        payload: {
-          phase: state.phase,
-          leftName: state.leftName,
-          rightName: state.rightName,
-          pitTheme: state.pitTheme,
-          winsToWin: state.winsToWin,
-          leftScore: state.leftScore,
-          rightScore: state.rightScore,
-          roundNumber: state.roundNumber,
-          ropePos: Math.round(state.ropePos * 10) / 10,
-          activeEvent: state.activeEvent,
-          activeEventSide: state.activeEventSide,
-          winnerSide: state.winnerSide,
-          mvpPlayerId: state.lastMvpPlayerId,
-          mvpName: state.lastMvpName,
-          mvpTaps: state.lastMvpTaps,
-          roundScores,
-          ...extra
-        }
-      });
-    }
-
-    function updateLobbyPlayersUI() {
-      const leftPlayers = state.allRoomPlayers.filter(p => p.team === 'left');
-      const rightPlayers = state.allRoomPlayers.filter(p => p.team === 'right');
-
-      document.getElementById('hudTotalPlayersCount').textContent = state.allRoomPlayers.length;
-      document.getElementById('lobbyLeftCount').textContent = `${leftPlayers.length} чел.`;
-      document.getElementById('lobbyRightCount').textContent = `${rightPlayers.length} чел.`;
-
-      const leftBox = document.getElementById('lobbyLeftPlayersList');
-      const rightBox = document.getElementById('lobbyRightPlayersList');
-
-      leftBox.innerHTML = leftPlayers.length === 0
-        ? `<span class="text-xs text-slate-400 italic">Ждем подключения со смартфонов...</span>`
-        : leftPlayers.map(p => `<span class="px-2.5 py-1 rounded-lg bg-blue-600/80 border border-blue-300/40 text-xs font-extrabold text-white">👤 ${escapeHtml(p.name)}</span>`).join('');
-
-      rightBox.innerHTML = rightPlayers.length === 0
-        ? `<span class="text-xs text-slate-400 italic">Ждем подключения со смартфонов...</span>`
-        : rightPlayers.map(p => `<span class="px-2.5 py-1 rounded-lg bg-rose-600/80 border border-rose-300/40 text-xs font-extrabold text-white">👤 ${escapeHtml(p.name)}</span>`).join('');
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
-    }
-
-    function hostStartRound() {
-      sfx.init();
-      state.leftName = document.getElementById('inputLeftTeam').value.trim() || 'Отдел продаж';
-      state.rightName = document.getElementById('inputRightTeam').value.trim() || 'Айтишники';
-
-      document.getElementById('hostLobbyPanel').classList.add('hidden');
-      document.getElementById('roundResultModal').classList.add('hidden');
-      document.getElementById('matchWinnerModal').classList.add('hidden');
-
-      state.playerStatsMap.forEach((stat) => {
-        stat.roundTaps = 0;
-        stat.recentImpulse = 0;
-      });
-
-      state.ropePos = 0;
-      state.ropeVel = 0;
-      state.leftPullForce = 0;
-      state.rightPullForce = 0;
-      state.timeScale = 1.0;
-      state.winnerSide = null;
-      state.activeEvent = null;
-      state.activeEventSide = null;
-      state.activeEventTimer = 0;
-      state.eventCountdown = 10.5;
-      state.roundTimeRemaining = state.roundDurationSec;
-
-      syncArenaCharactersFromPlayers();
-      updateHostTopHUD();
-
-      state.phase = 'countdown';
-      broadcastGameState();
-
-      sfx.playTick(1.2);
-      showAnnouncement('3...', 'ПРИГОТОВИЛИСЬ!', 800);
-
-      setTimeout(() => {
-        if (state.phase !== 'countdown') return;
-        sfx.playTick(1.35);
-        showAnnouncement('2...', 'ПАЛЬЦЫ НА КНОПКУ «ТЯНУТЬ!»', 800);
-      }, 750);
-
-      setTimeout(() => {
-        if (state.phase !== 'countdown') return;
-        sfx.playTick(1.5);
-        showAnnouncement('1...', 'НАТЯНУЛИ КАНАТ!', 800);
-      }, 1500);
-
-      setTimeout(() => {
-        if (state.phase !== 'countdown') return;
-        state.phase = 'playing';
-        sfx.playHorn();
-        showAnnouncement('🔥 ТЯНИ-И-И!!!', 'ЖМИТЕ КНОПКУ НА ТЕЛЕФОНАХ!', 1400);
-        broadcastGameState();
-      }, 2250);
-    }
-
-    function hostResetCurrentRound() {
-      sfx.init();
-      state.playerStatsMap.forEach((stat) => {
-        stat.roundTaps = 0;
-        stat.recentImpulse = 0;
-      });
-      state.ropePos = 0;
-      state.ropeVel = 0;
-      state.leftPullForce = 0;
-      state.rightPullForce = 0;
-      state.timeScale = 1.0;
-      state.winnerSide = null;
-      state.activeEvent = null;
-      state.activeEventSide = null;
-      state.activeEventTimer = 0;
-      state.roundTimeRemaining = state.roundDurationSec;
-      state.phase = 'lobby';
-      syncArenaCharactersFromPlayers();
-      updateHostTopHUD();
-      document.getElementById('hostLobbyPanel').classList.remove('hidden');
-      broadcastGameState();
-    }
-
-    function triggerAutoCorporateEvent() {
-      const eventTypes = ['espresso_2x', 'spilled_latte', 'annual_bonus', 'urgent_zoom'];
-      const picked = eventTypes[Math.floor(Math.random() * eventTypes.length)];
-      const side = Math.random() < 0.5 ? 'left' : 'right';
-
-      state.activeEvent = picked;
-      state.activeEventSide = side;
-      state.activeEventTimer = 4.5;
-      sfx.playPowerUp();
-
-      const toastEl = document.getElementById('hostEventToast');
-      if (picked === 'espresso_2x') {
-        toastEl.textContent = `☕ ДВОЙНОЙ ЭСПРЕССО! Сила кликов x2 для всех!`;
-      } else if (picked === 'spilled_latte') {
-        toastEl.textContent = `🍌 ПРОЛИТЫЙ ЛАТТЕ! Персонажи забавно скользят!`;
-      } else if (picked === 'annual_bonus') {
-        const trailing = state.ropePos > 0 ? 'left' : 'right';
-        const trailName = trailing === 'left' ? state.leftName : state.rightName;
-        state.activeEventSide = trailing;
-        if (trailing === 'left') {
-          state.leftPullForce += 2.2;
-          state.ropeVel -= 28;
-        } else {
-          state.rightPullForce += 2.2;
-          state.ropeVel += 28;
-        }
-        spawnConfetti(45);
-        toastEl.textContent = `💰 ГОДОВАЯ ПРЕМИЯ! Турбо-рывок для «${trailName}»!`;
-      } else if (picked === 'urgent_zoom') {
-        toastEl.textContent = `📞 СРОЧНЫЙ СОЗВОН! Часть офиса отвлеклась на телефон!`;
-      }
-
-      toastEl.classList.remove('hidden');
-      broadcastGameState();
-
-      clearTimeout(toastEl._timer);
-      toastEl._timer = setTimeout(() => {
-        toastEl.classList.add('hidden');
-      }, 4200);
-    }
-
-    function triggerRoundSlowMoVictory(winnerSide) {
-      if (state.phase === 'slowmo' || state.phase === 'round_over') return;
-      state.phase = 'slowmo';
-      state.winnerSide = winnerSide;
-      state.timeScale = 0.24;
-      state.cameraShake = 14;
-      state.slowMoTimer = 2.6;
-      state.activeEvent = null;
-
-      broadcastGameState();
-      sfx.playCartoonFall();
-
-      const losers = winnerSide === 'left' ? state.rightCharacters : state.leftCharacters;
-      losers.forEach((c, idx) => {
-        c.status = 'flying';
-        const distToPit = -c.x + (Math.random() - 0.5) * 90;
-        c.vx = distToPit * (1.25 + (idx % 4) * 0.12);
-        c.vy = 190 + (idx % 5) * 38;
-      });
-
-      setTimeout(() => {
-        spawnPitSplash(0, 0, true);
-        spawnConfetti(85);
-      }, 650);
-    }
-
-    function finalizeRound(winnerSide) {
-      state.phase = 'round_over';
-      if (winnerSide === 'left') state.leftScore++;
-      else state.rightScore++;
-
-      let mvpPlayerId = '';
-      let mvpName = 'Командный дух';
-      let mvpTaps = 0;
-      state.playerStatsMap.forEach((stat) => {
-        if (stat.roundTaps > mvpTaps) {
-          mvpTaps = stat.roundTaps;
-          mvpPlayerId = stat.id;
-          mvpName = `${stat.name} (${stat.team === 'left' ? state.leftName : state.rightName})`;
-        }
-      });
-
-      let tourneyMvpName = mvpName;
-      let tourneyMvpTaps = 0;
-      state.playerStatsMap.forEach((stat) => {
-        if (stat.totalTaps > tourneyMvpTaps) {
-          tourneyMvpTaps = stat.totalTaps;
-          tourneyMvpName = `${stat.name} (${stat.team === 'left' ? state.leftName : state.rightName})`;
-        }
-      });
-
-      state.lastMvpPlayerId = mvpPlayerId;
-      state.lastMvpName = mvpName;
-      state.lastMvpTaps = mvpTaps;
-
-      updateHostTopHUD();
-      sfx.playVictoryFanfare();
-      spawnConfetti(110);
-
-      const winnerName = winnerSide === 'left' ? state.leftName : state.rightName;
-      const loserName = winnerSide === 'left' ? state.rightName : state.leftName;
-
-      const pitDesc = {
-        coffee: `команда «${loserName}» в полном составе искупалась в бассейне с кофе!`,
-        mud: `команда «${loserName}» приняла грязевую ванну!`,
-        papers: `команда «${loserName}» утонула в море годовых отчетов!`
-      }[state.pitTheme];
-
-      const isMatchOver = state.leftScore >= state.winsToWin || state.rightScore >= state.winsToWin;
-      if (isMatchOver) state.phase = 'match_end';
-
-      broadcastGameState();
-
-      if (isMatchOver) {
-        document.getElementById('finalChampionName').textContent = winnerName.toUpperCase();
-        document.getElementById('finalScoreLine').textContent = `Итоговый счет: ${state.leftScore} — ${state.rightScore}`;
-        document.getElementById('finalMvpName').textContent = tourneyMvpName;
-        document.getElementById('finalMvpTaps').textContent = `${tourneyMvpTaps} нажатий за матч`;
-        document.getElementById('matchWinnerModal').classList.remove('hidden');
-      } else {
-        document.getElementById('roundWinnerEmoji').textContent = state.pitTheme === 'coffee' ? '☕' : (state.pitTheme === 'mud' ? '💩' : '📄');
-        document.getElementById('roundWinnerTitle').textContent = `ПОБЕДА: ${winnerName.toUpperCase()}!`;
-        document.getElementById('roundWinnerSubtitle').textContent = `Вся ${pitDesc}`;
-        document.getElementById('mvpPlayerName').textContent = mvpName;
-        document.getElementById('mvpPlayerStats').textContent = `${mvpTaps} нажатий за раунд`;
-        document.getElementById('rrLeftName').textContent = state.leftName.toUpperCase();
-        document.getElementById('rrRightName').textContent = state.rightName.toUpperCase();
-        document.getElementById('rrLeftScore').textContent = state.leftScore;
-        document.getElementById('rrRightScore').textContent = state.rightScore;
-        document.getElementById('roundResultModal').classList.remove('hidden');
-      }
-    }
-
-    function updateHostTopHUD() {
-      document.getElementById('hudLeftName').textContent = state.leftName.toUpperCase();
-      document.getElementById('hudRightName').textContent = state.rightName.toUpperCase();
-      document.getElementById('hudLeftScore').textContent = state.leftScore;
-      document.getElementById('hudRightScore').textContent = state.rightScore;
-      const fmtLabel = state.winsToWin === 1 ? '1 РАУНД' : `ДО ${state.winsToWin} ПОБЕД`;
-      document.getElementById('hudRoundInfo').textContent = `РАУНД ${state.roundNumber} • ${fmtLabel}`;
-
-      const timerBadge = document.getElementById('hudTimerBadge');
-      if (state.roundDurationSec > 0) {
-        timerBadge.classList.remove('hidden');
-        timerBadge.textContent = `${Math.max(0, Math.ceil(state.roundTimeRemaining))}с`;
-      } else {
-        timerBadge.classList.add('hidden');
-      }
-    }
-
-    function showAnnouncement(title, sub = '', duration = 1600) {
-      const box = document.getElementById('bigAnnouncement');
-      document.getElementById('bigAnnouncementTitle').textContent = title;
-      document.getElementById('bigAnnouncementSub').textContent = sub;
-      box.classList.remove('hidden');
-      clearTimeout(box._timer);
-      if (duration > 0) {
-        box._timer = setTimeout(() => box.classList.add('hidden'), duration);
-      }
-    }
-
-    // ------------------------------------------------------------------------
-    // 7. ЛОГИКА ЭКРАНА ИГРОКА НА СМАРТФОНЕ (АВТОПОДКЛЮЧЕНИЕ + ПАКЕТИЗАЦИЯ 100 МС)
-    // ------------------------------------------------------------------------
-    function openMobileRole(prefillRoom = '') {
-      state.role = 'mobile';
-      document.getElementById('roleSelectModal').classList.add('hidden');
-      document.getElementById('hostInterface').classList.add('hidden');
-      document.getElementById('mobileInterface').classList.remove('hidden');
-
-      const savedName = sessionStorage.getItem('tug_player_name') || '';
-      if (savedName) document.getElementById('mobileNameInput').value = savedName;
-
-      if (/^\d{4}$/.test(prefillRoom)) {
-        state.roomCode = prefillRoom;
-        document.getElementById('mobileRoomInput').value = prefillRoom;
-        connectMobileSupabaseChannel(prefillRoom);
-      } else {
-        setMobileSupabaseStatus('idle', '🟡 Введите 4-значный код комнаты с экрана');
-      }
-    }
-
-    async function connectMobileSupabaseChannel(roomCode) {
-      if (!/^\d{4}$/.test(roomCode)) {
-        setMobileSupabaseStatus('idle', '🟡 Введите 4-значный код комнаты с экрана');
-        return;
-      }
-
-      const client = getSupabaseClient();
-      if (!client) {
-        setMobileSupabaseStatus('error', '🔴 Ошибка загрузки библиотеки Supabase');
-        return;
-      }
-
-      state.roomCode = roomCode;
-      state.mobilePlayerId = `${roomCode}_${clientSessionId}`;
-      setMobileSupabaseStatus('connecting', `🟠 Подключение к комнате #${roomCode}...`);
-
-      try {
-        if (realtimeChannel) {
-          await client.removeChannel(realtimeChannel);
-          realtimeChannel = null;
-        }
-
-        realtimeChannel = client.channel(`tug-of-war-${roomCode}`, {
-          config: {
-            broadcast: { self: false },
-            presence: { key: state.mobilePlayerId }
-          }
-        });
-
-        realtimeChannel.on('broadcast', { event: 'game_state' }, ({ payload }) => {
-          if (!payload) return;
-          handleMobileGameStateUpdate(payload);
-        });
-
-        realtimeChannel.subscribe(async (status) => {
-          if (status === 'SUBSCRIBED') {
-            state.isSupabaseConnected = true;
-            setMobileSupabaseStatus('connected', `🟢 Комната #${roomCode} подключена! Выберите команду:`);
-
-            realtimeChannel.send({
-              type: 'broadcast',
-              event: 'join_announce',
-              payload: {
-                role: state.mobileJoined ? 'player' : 'joining',
-                playerId: state.mobilePlayerId,
-                name: state.mobilePlayerName || 'Гость',
-                team: state.mobileSelectedSide,
-                archetypeIndex: state.mobileArchetypeIndex
-              }
-            });
-
-            await realtimeChannel.track({
-              role: state.mobileJoined ? 'player' : 'joining',
-              playerId: state.mobilePlayerId,
-              name: state.mobilePlayerName || 'Гость',
-              team: state.mobileSelectedSide,
-              archetypeIndex: state.mobileArchetypeIndex,
-              joinedAt: Date.now()
-            });
-          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            state.isSupabaseConnected = false;
-            setMobileSupabaseStatus('error', '🔴 Ошибка подключения к каналу комнаты');
-          }
-        });
-      } catch (e) {
-        state.isSupabaseConnected = false;
-        setMobileSupabaseStatus('error', '🔴 Ошибка: ' + (e.message || String(e)));
-      }
-    }
-
-    async function submitMobileJoin() {
-      const code = document.getElementById('mobileRoomInput').value.trim();
-      const name = document.getElementById('mobileNameInput').value.trim();
-      const errEl = document.getElementById('mobileJoinError');
-
-      if (!/^\d{4}$/.test(code)) {
-        errEl.textContent = "Введите 4-значный код комнаты с большого экрана!";
-        return;
-      }
-      if (!name) {
-        errEl.textContent = "Введите ваше имя или никнейм!";
-        return;
-      }
-
-      errEl.textContent = "";
-      state.roomCode = code;
-      state.mobilePlayerName = name;
-      state.mobilePlayerId = `${code}_${clientSessionId}`;
-      state.mobileArchetypeIndex = Math.floor(Math.random() * ARCHETYPES.length);
-      sessionStorage.setItem('tug_player_name', name);
-
-      if (!state.isSupabaseConnected || !realtimeChannel) {
-        await connectMobileSupabaseChannel(code);
-      }
-
-      state.mobileJoined = true;
-
-      if (realtimeChannel) {
-        realtimeChannel.send({
-          type: 'broadcast',
-          event: 'join_announce',
-          payload: {
-            role: 'player',
-            playerId: state.mobilePlayerId,
-            name: state.mobilePlayerName,
-            team: state.mobileSelectedSide,
-            archetypeIndex: state.mobileArchetypeIndex
-          }
-        });
-
-        await realtimeChannel.track({
-          role: 'player',
-          playerId: state.mobilePlayerId,
-          name: state.mobilePlayerName,
-          team: state.mobileSelectedSide,
-          archetypeIndex: state.mobileArchetypeIndex,
-          joinedAt: Date.now()
-        });
-      }
-
-      document.getElementById('mobileJoinStep').classList.add('hidden');
-      document.getElementById('mobileControllerStep').classList.remove('hidden');
-
-      document.getElementById('ctrlPlayerNameLabel').textContent = name;
-      document.getElementById('ctrlRoomCodeLabel').textContent = code;
-      document.getElementById('ctrlMyTapsCount').textContent = state.mobileMyTotalTaps;
-
-      applyMobileTeamButtonStyle(state.mobileRoomData);
-    }
-
-    function applyMobileTeamButtonStyle(roomData) {
-      const isLeft = state.mobileSelectedSide === 'left';
-      const teamName = isLeft ? (roomData?.leftName || 'Отдел продаж') : (roomData?.rightName || 'Айтишники');
-      const badge = document.getElementById('ctrlTeamBadge');
-      const btn = document.getElementById('mobilePullBtn');
-      const latteSplash = document.getElementById('latteSplashOverlay');
-
-      badge.textContent = `${isLeft ? '🔵' : '🔴'} ${teamName.toUpperCase()}`;
-      badge.className = `px-3.5 py-1.5 rounded-2xl font-extrabold text-xs sm:text-sm truncate max-w-[58%] shadow ${isLeft ? 'bg-blue-600' : 'bg-rose-600'}`;
-
-      btn.classList.remove('event-coffee-btn', 'event-latte-btn', 'event-bonus-btn');
-      latteSplash.classList.add('hidden');
-
-      if (isLeft) {
-        btn.className = "relative w-full h-full rounded-[2.2rem] bg-gradient-to-b from-blue-500 via-blue-600 to-indigo-800 border-4 border-blue-300/70 shadow-[0_14px_0_#1e3a8a,0_20px_40px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center overflow-hidden";
-      } else {
-        btn.className = "relative w-full h-full rounded-[2.2rem] bg-gradient-to-b from-rose-500 via-rose-600 to-red-800 border-4 border-rose-300/70 shadow-[0_14px_0_#881337,0_20px_40px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center overflow-hidden";
-      }
-
-      document.getElementById('ctrlBtnEmoji').textContent = '💪';
-      document.getElementById('ctrlBtnMainText').textContent = 'ТЯНУТЬ!';
-      document.getElementById('ctrlBtnSubText').textContent = 'ЖМИ КАК МОЖНО БЫСТРЕЕ!';
-
-      const ev = roomData?.activeEvent;
-      if (ev === 'espresso_2x') {
-        btn.classList.add('event-coffee-btn');
-        document.getElementById('ctrlBtnEmoji').textContent = '☕🔥';
-        document.getElementById('ctrlBtnMainText').textContent = 'ТЯНУТЬ x2!';
-        document.getElementById('ctrlBtnSubText').textContent = 'КОФЕ-БУСТ! ДВОЙНАЯ СИЛА!';
-      } else if (ev === 'spilled_latte') {
-        btn.classList.add('event-latte-btn');
-        latteSplash.classList.remove('hidden');
-        document.getElementById('ctrlBtnEmoji').textContent = '🍌💦';
-        document.getElementById('ctrlBtnMainText').textContent = 'СКОЛЬЗКО!';
-        document.getElementById('ctrlBtnSubText').textContent = 'ПРОЛИТЫЙ ЛАТТЕ — ДЕРЖИСЬ!';
-      } else if (ev === 'annual_bonus') {
-        btn.classList.add('event-bonus-btn');
-        document.getElementById('ctrlBtnEmoji').textContent = '💰🚀';
-        document.getElementById('ctrlBtnMainText').textContent = 'ПРЕМИЯ!';
-        document.getElementById('ctrlBtnSubText').textContent = 'ЗОЛОТОЙ РЫВОК КОМАНДЫ!';
-      } else if (ev === 'urgent_zoom') {
-        document.getElementById('ctrlBtnEmoji').textContent = '📞😅';
-        document.getElementById('ctrlBtnMainText').textContent = 'СРОЧНЫЙ ЗУМ!';
-        document.getElementById('ctrlBtnSubText').textContent = 'НЕ ОТВЛЕКАЙСЯ — ЖМИ!';
-      }
-    }
-
-    let prevMobilePhase = null;
-    function handleMobileGameStateUpdate(data) {
-      state.mobileRoomData = data;
-
-      if (data.leftName) document.getElementById('mobilePickLeftName').textContent = data.leftName;
-      if (data.rightName) document.getElementById('mobilePickRightName').textContent = data.rightName;
-
-      const norm = Math.max(-100, Math.min(100, data.ropePos || 0));
-      const flagPct = ((norm + 100) / 200) * 100;
-      document.getElementById('ctrlBarLeft').style.width = `${flagPct}%`;
-      document.getElementById('ctrlBarRight').style.width = `${100 - flagPct}%`;
-      document.getElementById('ctrlBarFlag').style.left = `${flagPct}%`;
-
-      applyMobileTeamButtonStyle(data);
-
-      const statusBanner = document.getElementById('ctrlStatusBanner');
-      const endOverlay = document.getElementById('mobileRoundEndOverlay');
-      const mvpCrown = document.getElementById('mobMvpCrownBadge');
-
-      if (data.phase === 'lobby') {
-        statusBanner.textContent = "⏳ Вы в команде! Ждем старт раунда на экране...";
-        endOverlay.classList.add('hidden');
-      } else if (data.phase === 'countdown') {
-        statusBanner.textContent = "🚦 ПРИГОТОВЬТЕ ПАЛЕЦ! СЕЙЧАС СТАРТ!";
-        endOverlay.classList.add('hidden');
-        if (prevMobilePhase !== 'countdown') {
-          state.mobileMyRoundTaps = 0;
-        }
-      } else if (data.phase === 'playing') {
-        statusBanner.textContent = "🔥 ИДЕТ БИТВА! ЖМИ КНОПКУ НА ВЕСЬ ЭКРАН!";
-        endOverlay.classList.add('hidden');
-      } else if (data.phase === 'slowmo' || data.phase === 'round_over' || data.phase === 'match_end') {
-        const iWon = data.winnerSide === state.mobileSelectedSide;
-        const isTopTapper = data.mvpPlayerId && data.mvpPlayerId === state.mobilePlayerId && state.mobileMyRoundTaps > 0;
-
-        if (isTopTapper) {
-          mvpCrown.classList.remove('hidden');
-        } else {
-          mvpCrown.classList.add('hidden');
-        }
-
-        document.getElementById('mobEndEmoji').textContent = iWon ? '🏆🎉' : '💦☕';
-        document.getElementById('mobEndTitle').textContent = iWon ? 'ПОБЕДА ВАШЕЙ КОМАНДЫ!' : 'ВЫ УЛЕТЕЛИ В ЯМУ!';
-        document.getElementById('mobEndSubtitle').textContent = data.phase === 'match_end'
-          ? 'Матч завершен! Смотрите награждение на проекторе!'
-          : 'Смотрите замедленный полет на большом экране!';
-
-        document.getElementById('mobEndMyTaps').textContent = state.mobileMyRoundTaps;
-
-        if (data.roundScores) {
-          const teammates = Object.entries(data.roundScores)
-            .filter(([, val]) => val.team === state.mobileSelectedSide)
-            .map(([id, val]) => ({ id, taps: val.roundTaps || 0 }));
-          teammates.sort((a, b) => b.taps - a.taps);
-          const idx = teammates.findIndex(t => t.id === state.mobilePlayerId);
-          if (idx !== -1) {
-            document.getElementById('mobEndMyRank').textContent = `#${idx + 1} из ${teammates.length}`;
-          }
-        }
-        endOverlay.classList.remove('hidden');
-      }
-      prevMobilePhase = data.phase;
-    }
-
-    function handleMobileTap(clientX, clientY) {
-      if (state.role !== 'mobile' || !state.mobileJoined) return;
-
-      const phase = state.mobileRoomData?.phase;
-      const isCoffee = state.mobileRoomData?.activeEvent === 'espresso_2x';
-      const gain = isCoffee ? 2 : 1;
-
-      if (phase === 'playing') {
-        state.mobileMyTotalTaps += gain;
-        state.mobileMyRoundTaps += gain;
-        state.mobilePendingBatch += gain;
-        document.getElementById('ctrlMyTapsCount').textContent = state.mobileMyTotalTaps;
-      }
-
-      if (navigator.vibrate) {
-        navigator.vibrate(25);
-      }
-
-      const btn = document.getElementById('mobilePullBtn');
-      btn.classList.add('pressed');
-      clearTimeout(btn._pressTimer);
-      btn._pressTimer = setTimeout(() => btn.classList.remove('pressed'), 75);
-
-      const floater = document.createElement('div');
-      floater.className = 'tap-floater text-2xl sm:text-3xl ' + (isCoffee ? 'text-yellow-300' : 'text-white');
-      floater.textContent = phase === 'playing' ? `+${gain} ⚡` : '💪';
-      const rect = btn.getBoundingClientRect();
-      const x = clientX ? (clientX - rect.left) : rect.width * 0.5;
-      const y = clientY ? (clientY - rect.top) : rect.height * 0.45;
-      floater.style.left = `${x}px`;
-      floater.style.top = `${y}px`;
-      btn.appendChild(floater);
-      setTimeout(() => floater.remove(), 560);
-    }
-
-    setInterval(() => {
-      if (state.role !== 'mobile' || state.mobilePendingBatch <= 0 || !realtimeChannel || !state.isSupabaseConnected) return;
-      const batchToSend = state.mobilePendingBatch;
-      state.mobilePendingBatch = 0;
-
-      realtimeChannel.send({
-        type: 'broadcast',
-        event: 'pull',
-        payload: {
-          playerId: state.mobilePlayerId,
-          name: state.mobilePlayerName,
-          team: state.mobileSelectedSide,
-          taps: batchToSend
-        }
-      });
-    }, 100);
-
-    // ------------------------------------------------------------------------
-    // 8. ЧАСТИЦЫ, ВСПЛЕСКИ И ФИЗИКА 2.5D АРЕНЫ
-    // ------------------------------------------------------------------------
-    function spawnDust(wx, wy, wz, count = 3) {
-      for (let i = 0; i < count; i++) {
-        state.particles.push({
-          type: 'dust',
-          x: wx + (Math.random() - 0.5) * 18,
-          y: wy + 2,
-          z: wz,
-          vx: (Math.random() - 0.5) * 45,
-          vy: 15 + Math.random() * 35,
-          size: 5 + Math.random() * 7,
-          life: 0.45 + Math.random() * 0.3,
-          maxLife: 0.75
-        });
-      }
-    }
-
-    function spawnSparks(wx, wy, wz) {
-      for (let i = 0; i < 5; i++) {
-        state.particles.push({
-          type: 'spark',
-          x: wx + (Math.random() - 0.5) * 16,
-          y: wy + 36,
-          z: wz,
-          vx: (Math.random() - 0.5) * 140,
-          vy: 40 + Math.random() * 110,
-          size: 3 + Math.random() * 3,
-          life: 0.35,
-          maxLife: 0.35
-        });
-      }
-    }
-
-    function spawnPitSplash(wx, wz, massive = false) {
-      const count = massive ? 60 : 14;
-      const theme = state.pitTheme;
-      sfx.playSplash(theme === 'papers');
-
-      for (let i = 0; i < count; i++) {
-        const angle = -Math.PI * (0.15 + Math.random() * 0.7);
-        const speed = (massive ? 180 : 60) + Math.random() * (massive ? 340 : 90);
-        state.particles.push({
-          type: theme === 'papers' ? 'paper' : (theme === 'mud' ? 'mud' : 'coffee'),
-          x: wx + (Math.random() - 0.5) * (massive ? 120 : 40),
-          y: 5,
-          z: wz + (Math.random() - 0.5) * 0.3,
-          vx: Math.cos(angle) * speed * (Math.random() > 0.5 ? 1 : -1),
-          vy: Math.abs(Math.sin(angle)) * speed * 1.35,
+    function spawnConfetti() {
+      const colors = ["#60a5fa", "#fb7185", "#fde047", "#34d399", "#c084fc"];
+      for (let i = 0; i < 90; i++) {
+        state.confetti.push({
+          x: Math.random() * window.innerWidth,
+          y: -20 - Math.random() * 200,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2 + Math.random() * 4,
           rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 12,
-          size: (massive ? 8 : 5) + Math.random() * 10,
-          life: 1.4 + Math.random() * 0.8,
-          maxLife: 2.2
-        });
-      }
-
-      if (massive) {
-        const officeProps = ['☕', '📄', '📁', '📊', '👟', '📎', '💻'];
-        for (let i = 0; i < 18; i++) {
-          state.particles.push({
-            type: 'emoji',
-            emoji: officeProps[i % officeProps.length],
-            x: wx + (Math.random() - 0.5) * 130,
-            y: 15,
-            z: (Math.random() - 0.5) * 0.3,
-            vx: (Math.random() - 0.5) * 380,
-            vy: 220 + Math.random() * 260,
-            rot: 0,
-            vrot: (Math.random() - 0.5) * 10,
-            size: 24,
-            life: 2.0,
-            maxLife: 2.0
-          });
-        }
-      }
-    }
-
-    function spawnConfetti(count = 90) {
-      const colors = ['#facc15', '#38bdf8', '#fb7185', '#4ade80', '#c084fc', '#fb923c'];
-      for (let i = 0; i < count; i++) {
-        state.particles.push({
-          type: 'confetti',
+          vrot: (Math.random() - 0.5) * 0.2,
           color: colors[i % colors.length],
-          x: (Math.random() - 0.5) * 900,
-          y: 350 + Math.random() * 250,
-          z: (Math.random() - 0.5) * 0.5,
-          vx: (Math.random() - 0.5) * 160,
-          vy: -40 - Math.random() * 90,
-          rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 9,
-          size: 7 + Math.random() * 6,
-          life: 3.2 + Math.random() * 1.5,
-          maxLife: 4.7
+          w: 8 + Math.random() * 6,
+          h: 5 + Math.random() * 5
         });
       }
     }
 
-    // ------------------------------------------------------------------------
-    // 9. ГЛАВНЫЙ ЦИКЛ ОБНОВЛЕНИЯ ФИЗИКИ (UPDATE LOOP)
-    // ------------------------------------------------------------------------
-    function updateGame(rawDt) {
-      const dt = Math.min(rawDt, 0.05) * state.timeScale;
-      state.time += dt;
-
-      if (state.cameraShake > 0) {
-        state.cameraShake = Math.max(0, state.cameraShake - rawDt * 22);
-      }
-
-      for (let i = state.particles.length - 1; i >= 0; i--) {
-        const p = state.particles[i];
-        p.life -= dt;
-        if (p.life <= 0) {
-          state.particles.splice(i, 1);
-          continue;
-        }
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        if (p.type === 'confetti') {
-          p.vx += Math.sin(state.time * 6 + i) * 60 * dt;
-        } else if (p.type !== 'dust') {
-          p.vy -= 540 * dt;
-        }
-        if (p.vrot) p.rot += p.vrot * dt;
-      }
-
-      if (state.role === 'select' || state.phase === 'lobby') {
-        state.ropePos = Math.sin(state.time * 1.3) * 18;
-        state.leftPullForce = 0.55 + Math.sin(state.time * 3) * 0.2;
-        state.rightPullForce = 0.55 + Math.cos(state.time * 3) * 0.2;
-        state.ropeTension = 0.65;
-        updateCharacters(dt);
-        return;
-      }
-
-      if (state.role !== 'host') return;
-
-      if (state.phase === 'playing') {
-        if (state.roundDurationSec > 0) {
-          state.roundTimeRemaining -= dt;
-          document.getElementById('hudTimerBadge').textContent = `${Math.max(0, Math.ceil(state.roundTimeRemaining))}с`;
-          if (state.roundTimeRemaining <= 0) {
-            state.roundTimeRemaining = 0;
-            const timeWinner = state.ropePos <= 0 ? 'left' : 'right';
-            triggerRoundSlowMoVictory(timeWinner);
-            return;
-          }
-        }
-
-        if (state.testBotsEnabled) {
-          state.leftPullForce += (0.55 + Math.sin(state.time * 4.2) * 0.25) * dt * 2.5;
-          state.rightPullForce += (0.55 + Math.cos(state.time * 3.9) * 0.25) * dt * 2.5;
-        }
-
-        state.leftPullForce *= Math.pow(0.18, dt);
-        state.rightPullForce *= Math.pow(0.18, dt);
-
-        if (state.activeEventTimer > 0) {
-          state.activeEventTimer -= dt;
-          if (state.activeEventTimer <= 0) {
-            state.activeEvent = null;
-            state.activeEventSide = null;
-            broadcastGameState();
-          }
-        } else if (state.autoEventsEnabled) {
-          state.eventCountdown -= dt;
-          if (state.eventCountdown <= 0) {
-            state.eventCountdown = 10.5 + Math.random() * 1.5;
-            triggerAutoCorporateEvent();
-          }
-        }
-
-        state.ropeTension = Math.min(1.5, (state.leftPullForce + state.rightPullForce) * 0.65);
-        if (state.ropeTension > 0.75) {
-          sfx.playRopeCreak();
-          if (Math.random() < 0.28) {
-            spawnSparks(state.ropePos * 1.15, 0, 0);
-          }
-        }
-
-        const netForce = (state.rightPullForce - state.leftPullForce) * 32;
-        state.ropeVel = state.ropeVel * 0.86 + netForce * dt;
-        state.ropePos += state.ropeVel * dt;
-
-        const norm = Math.max(-100, Math.min(100, state.ropePos));
-        const flagPct = ((norm + 100) / 200) * 100;
-        document.getElementById('barLeftFill').style.width = `${flagPct}%`;
-        document.getElementById('barRightFill').style.width = `${100 - flagPct}%`;
-        document.getElementById('barFlagMarker').style.left = `${flagPct}%`;
-
-        if (performance.now() - state.lastRoomSyncTime > 350) {
-          state.lastRoomSyncTime = performance.now();
-          broadcastGameState();
-        }
-
-        if (state.ropePos <= -100) {
-          triggerRoundSlowMoVictory('left');
-        } else if (state.ropePos >= 100) {
-          triggerRoundSlowMoVictory('right');
-        }
-      } else if (state.phase === 'slowmo') {
-        state.slowMoTimer -= rawDt;
-        if (state.slowMoTimer <= 0) {
-          state.timeScale = 1.0;
-          finalizeRound(state.winnerSide);
-        }
-      }
-
-      updateCharacters(dt);
-    }
-
-    function updateCharacters(dt) {
-      const ropeWorldShift = state.ropePos * 1.15;
-      const allChars = [...state.leftCharacters, ...state.rightCharacters];
-
-      for (const c of allChars) {
-        const isLeft = c.side === 'left';
-        const stat = state.playerStatsMap.get(c.id);
-
-        if (stat) {
-          c.personalEffort = stat.recentImpulse;
-          stat.recentImpulse *= Math.pow(0.15, dt);
-        } else if (c.isBot && (state.phase === 'playing' || state.role === 'select')) {
-          c.personalEffort = 0.6 + Math.sin(state.time * 8 + c.index) * 0.4;
-        } else {
-          c.personalEffort *= Math.pow(0.15, dt);
-        }
-
-        if (c.status === 'flying') {
-          c.x += c.vx * dt;
-          c.y += c.vy * dt;
-          c.vy -= 520 * dt;
-          c.rotation += (isLeft ? 5.5 : -5.5) * dt;
-          if (c.y <= -12) {
-            c.y = -12;
-            c.status = 'in_pit';
-            if (Math.random() < 0.35) spawnPitSplash(c.x, c.z, false);
-          }
-          continue;
-        }
-
-        if (c.status === 'in_pit') {
-          c.y = -12 + Math.sin(state.time * 5 + c.index) * 3;
-          c.rotation = Math.sin(state.time * 3 + c.index) * 0.25;
-          continue;
-        }
-
-        c.x = ropeWorldShift + c.baseOffset;
-        c.y = 0;
-
-        const teamForce = isLeft ? state.leftPullForce : state.rightPullForce;
-        const totalEffort = Math.max(teamForce * 0.45, c.personalEffort);
-        const targetLean = Math.min(0.88, 0.24 + totalEffort * 0.36);
-        const dirSign = isLeft ? -1 : 1;
-        c.leanAngle += (targetLean * dirSign - c.leanAngle) * Math.min(1, dt * 12);
-
-        if (totalEffort > 0.3) {
-          c.stepPhase += dt * (7 + totalEffort * 7);
-          if (Math.sin(c.stepPhase) > 0.95 && Math.random() < 0.4) {
-            spawnDust(c.x, 0, c.z, 2);
-          }
-        }
-      }
-    }
-
-    // ------------------------------------------------------------------------
-    // 10. ОТРИСОВКА 2.5D СЦЕНЫ, ИМЕН ИГРОКОВ НАД ГОЛОВАМИ И СПЕЦЭФФЕКТОВ
-    // ------------------------------------------------------------------------
-    function renderScene() {
-      if (state.role === 'mobile') return;
-
+    function drawOfficeCharacter(x, y, scale, team, player, leanAngle, t, fallingProgress) {
       ctx.save();
-      if (state.cameraShake > 0.1) {
-        ctx.translate((Math.random() - 0.5) * state.cameraShake, (Math.random() - 0.5) * state.cameraShake);
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      // Падение в яму при поражении
+      if (fallingProgress > 0) {
+        const dir = team === "left" ? 1 : -1;
+        ctx.translate(dir * fallingProgress * 150, -Math.sin(fallingProgress * Math.PI) * 110 + fallingProgress * 95);
+        ctx.rotate(dir * fallingProgress * 3.2);
       }
 
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-      bgGrad.addColorStop(0, '#090d1a');
-      bgGrad.addColorStop(0.52, '#172038');
-      bgGrad.addColorStop(1, '#0f172a');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, W, H);
-
-      drawCrowdStands();
-      drawArenaFloor();
-      drawCentralPit();
-
-      const renderables = [];
-      for (const c of state.leftCharacters) renderables.push({ kind: 'char', z: c.z, obj: c });
-      for (const c of state.rightCharacters) renderables.push({ kind: 'char', z: c.z, obj: c });
-      renderables.push({ kind: 'rope', z: 0.0 });
-      renderables.sort((a, b) => b.z - a.z);
-
-      for (const item of renderables) {
-        if (item.kind === 'rope') drawTugRope();
-        else drawCharacter25D(item.obj);
-      }
-
-      drawParticles();
-      drawSpotlights();
-
-      if (state.phase === 'slowmo') {
-        const vig = ctx.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, W * 0.7);
-        vig.addColorStop(0, 'rgba(0,0,0,0)');
-        vig.addColorStop(1, 'rgba(220, 38, 38, 0.35)');
-        ctx.fillStyle = vig;
-        ctx.fillRect(0, 0, W, H);
-      }
-
-      ctx.restore();
-    }
-
-    function drawCrowdStands() {
-      const horizonY = H * 0.44;
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(0, horizonY - 95, W, 105);
-
-      ctx.fillStyle = 'rgba(37, 99, 235, 0.85)';
-      ctx.fillRect(W * 0.05, horizonY - 26, W * 0.38, 22);
-      ctx.fillStyle = 'rgba(225, 29, 72, 0.85)';
-      ctx.fillRect(W * 0.57, horizonY - 26, W * 0.38, 22);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 11px Montserrat, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`⚡ ${state.leftName.toUpperCase()} ⚡`, W * 0.24, horizonY - 11);
-      ctx.fillText(`🔥 ${state.rightName.toUpperCase()} 🔥`, W * 0.76, horizonY - 11);
-
-      for (const s of state.crowdSpectators) {
-        const sx = W * 0.5 + s.xNorm * (W * 0.47);
-        const bounce = Math.abs(Math.sin(state.time * 6 + s.phase)) * 7;
-        const sy = horizonY - 34 - s.row * 22 - bounce;
-
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 7, Math.PI, 0);
-        ctx.fill();
-
-        ctx.fillStyle = '#fed7aa';
-        ctx.beginPath();
-        ctx.arc(sx, sy - 9, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#fed7aa';
-        ctx.lineWidth = 2;
-        const wave = Math.sin(state.time * 9 + s.phase) * 4;
-        ctx.beginPath();
-        ctx.moveTo(sx - 5, sy - 4);
-        ctx.lineTo(sx - 8 + wave, sy - 14);
-        ctx.moveTo(sx + 5, sy - 4);
-        ctx.lineTo(sx + 8 + wave, sy - 14);
-        ctx.stroke();
-
-        if (s.hasFlag) {
-          ctx.fillStyle = s.xNorm < 0 ? '#60a5fa' : '#fb7185';
-          ctx.fillRect(sx + 7 + wave, sy - 22, 10, 7);
-        }
-      }
-    }
-
-    function drawArenaFloor() {
-      const topLeft = project25D(-780, 0, 0.85);
-      const topRight = project25D(780, 0, 0.85);
-      const botRight = project25D(950, 0, -0.85);
-      const botLeft = project25D(-950, 0, -0.85);
-
-      const floorGrad = ctx.createLinearGradient(0, topLeft.y, 0, botLeft.y);
-      floorGrad.addColorStop(0, '#1e293b');
-      floorGrad.addColorStop(0.5, '#334155');
-      floorGrad.addColorStop(1, '#1e293b');
-
-      ctx.fillStyle = floorGrad;
+      // Тень на полу
+      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
       ctx.beginPath();
-      ctx.moveTo(topLeft.x, topLeft.y);
-      ctx.lineTo(topRight.x, topRight.y);
-      ctx.lineTo(botRight.x, botRight.y);
-      ctx.lineTo(botLeft.x, botLeft.y);
+      ctx.ellipse(0, 4, 24, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const facing = team === "left" ? 1 : -1;
+      const isPulling = performance.now() - player.lastPullAt < 220;
+      const legStride = isPulling ? Math.sin(t * 26 + player.archetype) * 6 : Math.sin(t * 4 + player.archetype) * 1.5;
+
+      // Ноги
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 7;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-6, -24);
+      ctx.lineTo(-10 - legStride, 0);
+      ctx.moveTo(6, -24);
+      ctx.lineTo(10 + legStride, 0);
+      ctx.stroke();
+
+      // Наклон корпуса назад при перетягивании
+      ctx.save();
+      ctx.translate(0, -24);
+      ctx.rotate(leanAngle);
+
+      // Туловище (пиджак / худи)
+      const bodyColor = team === "left"
+        ? (player.archetype % 2 === 0 ? "#2563eb" : "#1d4ed8")
+        : (player.archetype % 2 === 0 ? "#e11d48" : "#be123c");
+
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.roundRect(-14, -34, 28, 36, 10);
+      ctx.fill();
+
+      // Рубашка и галстук
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.moveTo(-5, -34);
+      ctx.lineTo(5, -34);
+      ctx.lineTo(0, -18);
       ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-      ctx.lineWidth = 2;
-      for (let xMark = -450; xMark <= 450; xMark += 150) {
-        if (Math.abs(xMark) < 95) continue;
-        const p1 = project25D(xMark, 0, 0.65);
-        const p2 = project25D(xMark, 0, -0.65);
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.stroke();
-      }
-    }
-
-    function drawCentralPit() {
-      const c = project25D(0, 0, 0);
-      const rx = 112 * (W / 1280);
-      const ry = 46 * (H / 760);
-
-      ctx.save();
+      ctx.fillStyle = "#f59e0b";
       ctx.beginPath();
-      ctx.ellipse(c.x, c.y, rx + 10, ry + 6, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#eab308';
+      ctx.moveTo(-2, -31);
+      ctx.lineTo(2, -31);
+      ctx.lineTo(3, -16);
+      ctx.lineTo(0, -13);
+      ctx.lineTo(-3, -16);
+      ctx.closePath();
       ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#0f172a';
-      ctx.stroke();
 
+      // Голова
+      ctx.fillStyle = "#fed7aa";
       ctx.beginPath();
-      ctx.ellipse(c.x, c.y + 2, rx, ry, 0, 0, Math.PI * 2);
-      ctx.clip();
+      ctx.arc(0, -47, 13, 0, Math.PI * 2);
+      ctx.fill();
 
-      if (state.pitTheme === 'coffee') {
-        const grad = ctx.createRadialGradient(c.x, c.y, 10, c.x, c.y, rx);
-        grad.addColorStop(0, '#78350f');
-        grad.addColorStop(0.7, '#451a03');
-        grad.addColorStop(1, '#270e02');
-        ctx.fillStyle = grad;
-        ctx.fillRect(c.x - rx, c.y - ry, rx * 2, ry * 2);
+      // Прическа
+      ctx.fillStyle = player.archetype === 2 ? "#92400e" : (player.archetype === 3 ? "#f59e0b" : "#0f172a");
+      ctx.beginPath();
+      ctx.arc(0, -50, 13, Math.PI, Math.PI * 2);
+      ctx.fill();
 
-        ctx.strokeStyle = 'rgba(253, 230, 138, 0.35)';
+      // Очки у айтишника
+      if (player.archetype === 1 || player.archetype === 4) {
+        ctx.strokeStyle = "#0f172a";
         ctx.lineWidth = 2;
-        const waveR = ((state.time * 24) % (rx * 0.85));
-        ctx.beginPath();
-        ctx.ellipse(c.x, c.y + 3, waveR, waveR * 0.4, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      } else if (state.pitTheme === 'mud') {
-        ctx.fillStyle = '#3f2e21';
-        ctx.fillRect(c.x - rx, c.y - ry, rx * 2, ry * 2);
-        for (let b = 0; b < 5; b++) {
-          const bx = c.x + Math.sin(b * 2.1) * (rx * 0.55);
-          const by = c.y + Math.cos(b * 1.7) * (ry * 0.45);
-          const br = 4 + Math.abs(Math.sin(state.time * 3 + b)) * 7;
-          ctx.fillStyle = '#5c4330';
-          ctx.beginPath();
-          ctx.arc(bx, by, br, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else {
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(c.x - rx, c.y - ry, rx * 2, ry * 2);
-        for (let p = 0; p < 18; p++) {
-          const px = c.x + Math.cos(p * 1.3 + state.time * 0.4) * (rx * 0.65);
-          const py = c.y + Math.sin(p * 1.9) * (ry * 0.55);
-          ctx.save();
-          ctx.translate(px, py);
-          ctx.rotate(p * 0.5);
-          ctx.fillStyle = p % 4 === 0 ? '#fecaca' : '#ffffff';
-          ctx.fillRect(-14, -9, 28, 18);
-          ctx.strokeStyle = '#94a3b8';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(-14, -9, 28, 18);
-          ctx.restore();
-        }
+        ctx.strokeRect(facing > 0 ? 1 : -10, -50, 9, 5);
       }
-      ctx.restore();
 
-      const labelMap = {
-        coffee: '☕ БАССЕЙН С КОФЕ',
-        mud: '💩 ГРЯЗЕВАЯ ВАННА',
-        papers: '📄 МОРЕ ОТЧЕТОВ'
-      };
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.font = '800 11px Montserrat, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(labelMap[state.pitTheme], c.x, c.y + ry + 18);
-    }
-
-    function drawTugRope() {
-      const ropeShift = state.ropePos * 1.15;
-      const leftEnd = project25D(ropeShift - 540, 34, 0);
-      const rightEnd = project25D(ropeShift + 540, 34, 0);
-      const centerPt = project25D(ropeShift, 34, 0);
-
-      const sag = Math.max(0, 14 - state.ropeTension * 12);
-      const vib = state.ropeTension > 0.75 ? Math.sin(state.time * 65) * 2.2 : 0;
-
-      const leftShadow = project25D(ropeShift - 540, 0, 0);
-      const rightShadow = project25D(ropeShift + 540, 0, 0);
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+      // Руки, держащие канат
+      ctx.strokeStyle = bodyColor;
       ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.moveTo(leftShadow.x, leftShadow.y);
-      ctx.lineTo(rightShadow.x, rightShadow.y);
+      ctx.moveTo(0, -24);
+      ctx.lineTo(facing * 20, -16);
       ctx.stroke();
 
-      ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = 9 * centerPt.scale;
-      ctx.lineCap = 'round';
+      // Эффект огня от кофе-буста
+      if (state.activeEvent && state.activeEvent.id === "coffee") {
+        ctx.fillStyle = "rgba(251, 191, 36, 0.45)";
+        ctx.beginPath();
+        ctx.arc(0, -34, 26 + Math.sin(t * 20) * 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+
+      // Имя игрока над головой
+      if (player.name) {
+        ctx.font = "bold 12px sans-serif";
+        const w = ctx.measureText(player.name).width + 12;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -104, w, 19, 8);
+        ctx.fill();
+        ctx.fillStyle = isPulling ? "#fde047" : "#f8fafc";
+        ctx.textAlign = "center";
+        ctx.fillText(player.name, 0, -90);
+      }
+
+      ctx.restore();
+    }
+
+    let lastFrameTime = performance.now();
+
+    function renderLoop(now) {
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+      const t = now * 0.001;
+
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+
+      // Обновление физики на проекторе
+      if (state.role === "host") {
+        if (state.phase === "playing") {
+          // Работа тестовых ботов, если добавлены
+          state.players.forEach((p) => {
+            if (p.isBot && Math.random() < 0.075) {
+              applyPlayerPull(p.id, p.name, p.team, 1);
+            }
+          });
+
+          // Проверка окончания события
+          if (state.activeEvent && now >= state.activeEvent.endsAt) {
+            state.activeEvent = null;
+            document.getElementById("eventBanner").classList.add("hidden");
+            broadcastHostState();
+          } else if (!state.activeEvent && Math.random() < dt * 0.09) {
+            triggerRandomEvent();
+          }
+
+          // Интеграция скорости и позиции каната
+          const friction = state.activeEvent && state.activeEvent.id === "latte" ? 0.965 : 0.90;
+          state.ropePos += state.ropeVel * dt * 16;
+          state.ropeVel *= Math.pow(friction, dt * 60);
+
+          // Проверка пересечения границы ямы (-100 или +100)
+          if (state.ropePos <= -100) {
+            state.ropePos = -100;
+            finishRound("left");
+          } else if (state.ropePos >= 100) {
+            state.ropePos = 100;
+            finishRound("right");
+          }
+
+          // Таймер раунда
+          if (state.duration > 0) {
+            state.timeLeft -= dt;
+            updateTimerLabel();
+            if (state.timeLeft <= 0) {
+              state.timeLeft = 0;
+              finishRound(state.ropePos <= 0 ? "left" : "right");
+            }
+          }
+        }
+      }
+
+      // ==================== ОТРИСОВКА 2.5D СЦЕНЫ ====================
+      ctx.clearRect(0, 0, W, H);
+
+      // Фон зала
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.55);
+      skyGrad.addColorStop(0, "#090d1e");
+      skyGrad.addColorStop(1, "#1e293b");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H * 0.55);
+
+      // Прожекторы
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      [0.25, 0.75].forEach((anchor, idx) => {
+        const beamX = W * 0.5 + Math.sin(t * 1.1 + idx * 2) * (W * 0.22);
+        const grad = ctx.createLinearGradient(W * anchor, 0, beamX, H * 0.7);
+        grad.addColorStop(0, idx === 0 ? "rgba(59, 130, 246, 0.22)" : "rgba(244, 63, 94, 0.22)");
+        grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(W * anchor - 30, 0);
+        ctx.lineTo(W * anchor + 30, 0);
+        ctx.lineTo(beamX + 140, H * 0.75);
+        ctx.lineTo(beamX - 140, H * 0.75);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // Силуэты зрителей на трибуне
+      const horizonY = H * 0.48;
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, horizonY - 46, W, 46);
+      for (let sx = 18; sx < W; sx += 34) {
+        const bounce = Math.abs(Math.sin(t * 5 + sx * 0.05)) * 7;
+        ctx.fillStyle = sx < W * 0.5 ? "rgba(59, 130, 246, 0.35)" : "rgba(244, 63, 94, 0.35)";
+        ctx.beginPath();
+        ctx.arc(sx, horizonY - 26 - bounce, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(sx - 10, horizonY - 16 - bounce, 20, 18, 6);
+        ctx.fill();
+      }
+
+      // 2.5D Пол с перспективой
+      const floorGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+      floorGrad.addColorStop(0, "#1e293b");
+      floorGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, horizonY, W, H - horizonY);
+
+      // Перспективные линии паркета
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+      ctx.lineWidth = 1.5;
+      const vanishX = W * 0.5;
+      for (let i = -8; i <= 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(vanishX + i * 55, horizonY);
+        ctx.lineTo(vanishX + i * 170, H);
+        ctx.stroke();
+      }
+
+      // Центральная яма (2.5D эллипс)
+      const pitX = W * 0.5;
+      const pitY = H * 0.67;
+      const pitRx = Math.min(130, W * 0.14);
+      const pitRy = 38;
+
+      ctx.fillStyle = "#020617";
       ctx.beginPath();
-      ctx.moveTo(leftEnd.x, leftEnd.y);
-      ctx.quadraticCurveTo(centerPt.x, centerPt.y + sag + vib, rightEnd.x, rightEnd.y);
+      ctx.ellipse(pitX, pitY, pitRx + 8, pitRy + 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (state.pitType === "coffee") {
+        ctx.fillStyle = "#78350f";
+      } else if (state.pitType === "mud") {
+        ctx.fillStyle = "#451a03";
+      } else {
+        ctx.fillStyle = "#e2e8f0";
+      }
+      ctx.beginPath();
+      ctx.ellipse(pitX, pitY + 3, pitRx, pitRy, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Волны в яме
+      ctx.strokeStyle = state.pitType === "paper" ? "#94a3b8" : "rgba(255, 255, 255, 0.25)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(pitX, pitY + 3, pitRx * (0.55 + Math.sin(t * 3) * 0.06), pitRy * 0.5, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.strokeStyle = '#fde68a';
-      ctx.lineWidth = 3 * centerPt.scale;
-      ctx.setLineDash([8, 8]);
+      // Смещение каната в пикселях
+      const maxShift = Math.min(W * 0.24, 240);
+      const ropeShiftX = (state.ropePos / 100) * maxShift;
+      const ropeY = pitY - 26;
+
+      // Разделение игроков на левых и правых
+      const leftPlayers = [];
+      const rightPlayers = [];
+      state.players.forEach((p) => (p.team === "left" ? leftPlayers.push(p) : rightPlayers.push(p)));
+
+      // Если на стартовом экране или игроков еще 0 — рисуем демонстрационные команды
+      if (leftPlayers.length === 0 && rightPlayers.length === 0) {
+        for (let i = 0; i < 4; i++) {
+          leftPlayers.push({ name: "", team: "left", archetype: i, lastPullAt: now - (i % 2) * 100 });
+          rightPlayers.push({ name: "", team: "right", archetype: i + 1, lastPullAt: now - ((i + 1) % 2) * 100 });
+        }
+      }
+
+      const koProg = state.phase === "ko" || state.phase === "victory" ? 1 : 0;
+
+      // Рисуем канат
+      const leftEndX = pitX + ropeShiftX - Math.max(150, leftPlayers.length * 46);
+      const rightEndX = pitX + ropeShiftX + Math.max(150, rightPlayers.length * 46);
+
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 9;
+      ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(leftEnd.x, leftEnd.y);
-      ctx.quadraticCurveTo(centerPt.x, centerPt.y + sag + vib, rightEnd.x, rightEnd.y);
+      ctx.moveTo(leftEndX, ropeY);
+      ctx.quadraticCurveTo(pitX + ropeShiftX, ropeY + 6, rightEndX, ropeY);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.moveTo(leftEndX, ropeY);
+      ctx.lineTo(rightEndX, ropeY);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      const flagX = centerPt.x;
-      const flagY = centerPt.y + sag * 0.5 + vib;
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 3;
+      // Красный флажок в центре каната
+      const flagX = pitX + ropeShiftX;
+      ctx.fillStyle = "#ef4444";
       ctx.beginPath();
-      ctx.moveTo(flagX, flagY - 28);
-      ctx.lineTo(flagX, flagY + 24);
-      ctx.stroke();
-
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath();
-      ctx.moveTo(flagX, flagY + 2);
-      ctx.lineTo(flagX + 24, flagY + 11);
-      ctx.lineTo(flagX, flagY + 21);
+      ctx.moveTo(flagX, ropeY);
+      ctx.lineTo(flagX - 10, ropeY + 26);
+      ctx.lineTo(flagX + 10, ropeY + 26);
       ctx.closePath();
       ctx.fill();
 
-      const pct = Math.round(Math.abs(state.ropePos));
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-      ctx.beginPath();
-      ctx.roundRect(flagX - 28, flagY - 46, 56, 20, 8);
-      ctx.fill();
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      ctx.fillStyle = '#facc15';
-      ctx.font = '900 11px Montserrat, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`${pct}%`, flagX, flagY - 32);
-    }
-
-    function drawCharacter25D(c) {
-      const pos = project25D(c.x, c.y, c.z);
-      const s = pos.scale;
-      const isLeft = c.side === 'left';
-      const facing = isLeft ? 1 : -1;
-
-      ctx.save();
-      ctx.translate(pos.x, pos.y);
-
-      if (c.status !== 'in_pit') {
-        const groundPos = project25D(c.x, 0, c.z);
-        const shadowOffset = groundPos.y - pos.y;
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
-        ctx.beginPath();
-        ctx.ellipse(0, shadowOffset, 18 * s, 6 * s, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.scale(s, s);
-
-      // Табличка с РЕАЛЬНЫМ ИМЕНЕМ игрока над головой персонажа
-      if (c.name) {
-        ctx.save();
-        const tagY = -88;
-        ctx.font = '800 10px Montserrat, sans-serif';
-        const textW = Math.min(110, Math.max(44, ctx.measureText(c.name).width + 14));
-        ctx.fillStyle = isLeft ? 'rgba(30, 58, 138, 0.9)' : 'rgba(136, 19, 55, 0.9)';
-        ctx.beginPath();
-        ctx.roundRect(-textW / 2, tagY - 12, textW, 16, 6);
-        ctx.fill();
-        ctx.strokeStyle = c.personalEffort > 0.6 ? '#facc15' : 'rgba(255,255,255,0.45)';
-        ctx.lineWidth = c.personalEffort > 0.6 ? 2 : 1;
-        ctx.stroke();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.fillText(c.name.slice(0, 14), 0, tagY - 1);
-        ctx.restore();
-      }
-
-      if (c.status === 'flying' || c.status === 'in_pit') {
-        ctx.rotate(c.rotation);
-      } else if (state.activeEvent === 'spilled_latte' && c.status === 'pulling') {
-        ctx.rotate(c.leanAngle + Math.sin(state.time * 16 + c.index) * 0.28);
-      } else {
-        ctx.rotate(c.leanAngle);
-      }
-
-      if ((c.personalEffort > 0.55 || state.activeEvent === 'espresso_2x') && c.status === 'pulling') {
-        ctx.fillStyle = 'rgba(251, 146, 60, 0.35)';
-        ctx.beginPath();
-        ctx.arc(0, -36, 28 + Math.sin(state.time * 24) * 4, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      const legSwing = c.status === 'pulling' ? Math.sin(c.stepPhase) * 7 : 0;
-      const teamMainColor = isLeft ? '#2563eb' : '#e11d48';
-      const teamDarkColor = isLeft ? '#1e3a8a' : '#881337';
-
-      // Ноги
-      ctx.strokeStyle = c.archetype === 'diva' ? c.skinColor : '#1e293b';
-      ctx.lineWidth = c.archetype === 'intern' ? 7 : 5.5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-3, -24);
-      ctx.lineTo(12 * facing + legSwing, -2);
-      ctx.moveTo(3, -24);
-      ctx.lineTo(-8 * facing - legSwing, -2);
-      ctx.stroke();
-
-      ctx.fillStyle = c.archetype === 'diva' ? '#ef4444' : '#0f172a';
-      ctx.fillRect(12 * facing + legSwing - 5, -5, 10, 5);
-      ctx.fillRect(-8 * facing - legSwing - 5, -5, 10, 5);
-
-      // Туловище по архетипам
-      const torsoW = c.archetype === 'intern' ? 24 : 18;
-      const torsoH = 26;
-
-      if (c.archetype === 'manager' || c.archetype === 'boss') {
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.roundRect(-torsoW / 2, -50, torsoW, torsoH, 6);
-        ctx.fill();
-
-        ctx.fillStyle = teamMainColor;
-        ctx.beginPath();
-        ctx.moveTo(2 * facing, -47);
-        ctx.lineTo((10 + Math.sin(state.time * 18) * 3) * facing, -33);
-        ctx.lineTo(0, -31);
-        ctx.closePath();
-        ctx.fill();
-      } else if (c.archetype === 'it') {
-        ctx.fillStyle = teamMainColor;
-        ctx.beginPath();
-        ctx.roundRect(-torsoW / 2 - 1, -51, torsoW + 2, torsoH + 1, 8);
-        ctx.fill();
-        ctx.fillStyle = teamDarkColor;
-        ctx.beginPath();
-        ctx.arc(-8 * facing, -47, 7, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (c.archetype === 'diva') {
-        ctx.fillStyle = teamMainColor;
-        ctx.beginPath();
-        ctx.roundRect(-8, -50, 16, 18, 5);
-        ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.moveTo(-9, -32);
-        ctx.lineTo(9, -32);
-        ctx.lineTo(12, -21);
-        ctx.lineTo(-12, -21);
-        ctx.closePath();
-        ctx.fill();
-      } else {
-        ctx.fillStyle = teamMainColor;
-        ctx.beginPath();
-        ctx.moveTo(-14, -52);
-        ctx.lineTo(14, -52);
-        ctx.lineTo(9, -24);
-        ctx.lineTo(-9, -24);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // Голова
-      ctx.fillStyle = c.personalEffort > 0.65 ? '#fca5a5' : c.skinColor;
-      ctx.beginPath();
-      ctx.arc(0, -61, 11, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = c.hairColor;
-      ctx.beginPath();
-      ctx.arc(0, -64, 11, Math.PI, 0);
-      ctx.fill();
-      if (c.archetype === 'diva') {
-        ctx.beginPath();
-        ctx.arc(-12 * facing, -62, 6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      const eyeX = 4 * facing;
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(eyeX, -62, 4.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath();
-      ctx.arc(eyeX + 1.2 * facing, -62, 1.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (c.archetype === 'it') {
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 1.8;
-        ctx.strokeRect(eyeX - 4, -66, 8, 7);
-      }
-
-      ctx.fillStyle = '#991b1b';
-      ctx.beginPath();
-      ctx.ellipse(eyeX, -54, 3.2, 2.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Руки и реквизит
-      ctx.strokeStyle = c.skinColor;
-      ctx.lineWidth = c.archetype === 'intern' ? 6.5 : 4.5;
-
-      if (state.activeEvent === 'urgent_zoom' && c.index % 3 === 1 && c.status === 'pulling') {
-        ctx.beginPath();
-        ctx.moveTo(0, -44);
-        ctx.lineTo(8 * facing, -58);
-        ctx.stroke();
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(6 * facing - 3, -66, 6, 10);
-      } else if (c.archetype === 'boss' && c.status === 'pulling') {
-        ctx.beginPath();
-        ctx.moveTo(0, -44);
-        ctx.lineTo(14 * facing, -54);
-        ctx.stroke();
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath();
-        ctx.moveTo(12 * facing, -55);
-        ctx.lineTo(25 * facing, -62);
-        ctx.lineTo(25 * facing, -48);
-        ctx.closePath();
-        ctx.fill();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(0, -44);
-        ctx.lineTo(18 * facing, -36);
-        ctx.stroke();
-      }
-
-      ctx.restore();
-    }
-
-    function drawParticles() {
-      for (const p of state.particles) {
-        const pos = project25D(p.x, p.y, p.z);
-        const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
-        ctx.save();
-        ctx.translate(pos.x, pos.y);
-        ctx.globalAlpha = alpha;
-
-        if (p.type === 'dust') {
-          ctx.fillStyle = '#cbd5e1';
-          ctx.beginPath();
-          ctx.arc(0, 0, p.size * pos.scale, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (p.type === 'spark') {
-          ctx.fillStyle = '#fef08a';
-          ctx.beginPath();
-          ctx.arc(0, 0, p.size * pos.scale, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (p.type === 'coffee' || p.type === 'mud') {
-          ctx.fillStyle = p.type === 'coffee' ? '#78350f' : '#4a3525';
-          ctx.beginPath();
-          ctx.arc(0, 0, p.size * pos.scale, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (p.type === 'paper') {
-          ctx.rotate(p.rot || 0);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(-p.size * 0.7, -p.size * 0.5, p.size * 1.4, p.size);
-        } else if (p.type === 'emoji') {
-          ctx.rotate(p.rot || 0);
-          ctx.font = `${Math.round(p.size * pos.scale)}px sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(p.emoji, 0, 0);
-        } else if (p.type === 'confetti') {
-          ctx.rotate(p.rot || 0);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-        }
-        ctx.restore();
-      }
-    }
-
-    function drawSpotlights() {
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-      const beams = [
-        { baseX: W * 0.22, speed: 0.9, color: 'rgba(59, 130, 246, 0.13)' },
-        { baseX: W * 0.50, speed: -0.7, color: 'rgba(250, 204, 21, 0.12)' },
-        { baseX: W * 0.78, speed: 1.1, color: 'rgba(244, 63, 94, 0.13)' }
-      ];
-      beams.forEach((b, i) => {
-        const targetX = b.baseX + Math.sin(state.time * b.speed + i) * (W * 0.14);
-        const grad = ctx.createLinearGradient(b.baseX, 0, targetX, H * 0.75);
-        grad.addColorStop(0, b.color);
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(b.baseX - 35, 0);
-        ctx.lineTo(b.baseX + 35, 0);
-        ctx.lineTo(targetX + 140, H * 0.75);
-        ctx.lineTo(targetX - 140, H * 0.75);
-        ctx.closePath();
-        ctx.fill();
+      // Отрисовка левой команды (от ближних к дальним в 2.5D глубине)
+      leftPlayers.forEach((p, idx) => {
+        const px = pitX + ropeShiftX - pitRx - 34 - idx * 44;
+        const depthOffset = ((idx % 3) - 1) * 14;
+        const py = pitY + 12 + depthOffset;
+        const scale = 1 + depthOffset * 0.005;
+        const lean = -0.35 - Math.sin(t * 10 + idx) * 0.06;
+        const fall = state.winnerSide === "right" ? koProg : 0;
+        drawOfficeCharacter(px, py, scale, "left", p, lean, t, fall);
       });
-      ctx.restore();
+
+      // Отрисовка правой команды
+      rightPlayers.forEach((p, idx) => {
+        const px = pitX + ropeShiftX + pitRx + 34 + idx * 44;
+        const depthOffset = ((idx % 3) - 1) * 14;
+        const py = pitY + 12 + depthOffset;
+        const scale = 1 + depthOffset * 0.005;
+        const lean = 0.35 + Math.sin(t * 10 + idx) * 0.06;
+        const fall = state.winnerSide === "left" ? koProg : 0;
+        drawOfficeCharacter(px, py, scale, "right", p, lean, t, fall);
+      });
+
+      // Брызги из ямы
+      for (let i = state.splashes.length - 1; i >= 0; i--) {
+        const s = state.splashes[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.55;
+        s.life -= 0.022;
+        if (s.life <= 0) {
+          state.splashes.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = state.pitType === "paper" ? "#ffffff" : "#92400e";
+        ctx.globalAlpha = s.life;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // Конфетти
+      for (let i = state.confetti.length - 1; i >= 0; i--) {
+        const c = state.confetti[i];
+        c.x += c.vx + Math.sin(t * 3 + i) * 0.8;
+        c.y += c.vy;
+        c.rot += c.vrot;
+        if (c.y > H + 30) {
+          state.confetti.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderLoop);
     }
 
-    // ------------------------------------------------------------------------
-    // 11. ПРИВЯЗКА ВСЕХ UI-СОБЫТИЙ
-    // ------------------------------------------------------------------------
-    document.getElementById('btnChooseHost').addEventListener('click', () => {
-      sfx.init();
-      openHostRole();
+    // ==================== 8. ПРИВЯЗКА ВСЕХ КНОПОК (СРАЗУ И НАДЕЖНО) ====================
+    document.getElementById("btnSelectHost").addEventListener("click", () => {
+      SoundFX.init();
+      startHostMode();
     });
 
-    document.getElementById('btnChoosePlayer').addEventListener('click', () => {
-      openMobileRole('');
+    document.getElementById("btnSelectPlayer").addEventListener("click", () => {
+      SoundFX.init();
+      startPlayerMode();
     });
 
-    document.getElementById('btnBackToRoleSelect').addEventListener('click', () => {
-      state.role = 'select';
-      syncArenaCharactersFromPlayers();
-      document.getElementById('mobileInterface').classList.add('hidden');
-      document.getElementById('roleSelectModal').classList.remove('hidden');
+    // Кнопки ведущего на проекторе
+    document.getElementById("btnStartRound").addEventListener("click", () => {
+      SoundFX.init();
+      startRoundSequence();
     });
 
-    document.getElementById('btnToggleLobbyDrawer').addEventListener('click', () => {
-      document.getElementById('hostLobbyPanel').classList.toggle('hidden');
+    document.getElementById("btnNextRound").addEventListener("click", () => {
+      SoundFX.init();
+      startRoundSequence();
     });
 
-    document.getElementById('btnCollapseLobby').addEventListener('click', () => {
-      document.getElementById('hostLobbyPanel').classList.add('hidden');
+    document.getElementById("btnResetRound").addEventListener("click", resetRound);
+
+    document.getElementById("btnAddBots").addEventListener("click", () => {
+      addTestBots();
+      SoundFX.beep(true);
     });
 
-    document.getElementById('btnHostResetRound').addEventListener('click', hostResetCurrentRound);
-
-    document.getElementById('btnToggleSound').addEventListener('click', (e) => {
-      const isOn = sfx.toggle();
-      e.currentTarget.textContent = isOn ? '🔊' : '🔇';
+    document.getElementById("selectPit").addEventListener("change", (e) => {
+      state.pitType = e.target.value;
     });
 
-    document.getElementById('btnCopyRoomLink').addEventListener('click', () => {
-      const joinUrl = buildCleanInviteUrl();
+    document.getElementById("selectDuration").addEventListener("change", (e) => {
+      state.duration = Number(e.target.value);
+      state.timeLeft = state.duration;
+      updateTimerLabel();
+    });
+
+    document.getElementById("btnToggleEvents").addEventListener("click", (e) => {
+      state.eventsEnabled = !state.eventsEnabled;
+      e.currentTarget.textContent = state.eventsEnabled ? "⚡ События: ВКЛ" : "⚡ События: ВЫКЛ";
+    });
+
+    document.getElementById("btnToggleSound").addEventListener("click", (e) => {
+      SoundFX.enabled = !SoundFX.enabled;
+      e.currentTarget.textContent = SoundFX.enabled ? "🔊" : "🔇";
+    });
+
+    document.getElementById("teamLeftInput").addEventListener("input", (e) => {
+      state.teams.left = e.target.value.trim() || "Отдел Продаж";
+      broadcastHostState();
+    });
+
+    document.getElementById("teamRightInput").addEventListener("input", (e) => {
+      state.teams.right = e.target.value.trim() || "IT & Разработка";
+      broadcastHostState();
+    });
+
+    // Модал увеличения QR-кода и копирование ссылки
+    const openQrZoom = () => document.getElementById("qrModal").classList.remove("hidden");
+    document.getElementById("qrBox").addEventListener("click", openQrZoom);
+    document.getElementById("btnZoomQr").addEventListener("click", openQrZoom);
+    document.getElementById("btnCloseQrModal").addEventListener("click", () => {
+      document.getElementById("qrModal").classList.add("hidden");
+    });
+
+    document.getElementById("btnCopyLink").addEventListener("click", (e) => {
+      const url = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
+      const btn = e.currentTarget;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(joinUrl).catch(() => {});
+        navigator.clipboard.writeText(url).then(() => {
+          btn.textContent = "✅ Скопировано!";
+          setTimeout(() => (btn.textContent = "📋 Ссылка"), 1800);
+        }).catch(() => prompt("Скопируйте ссылку для игроков:", url));
       } else {
-        const tempInput = document.createElement('input');
-        tempInput.value = joinUrl;
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        document.execCommand('copy');
-        document.body.removeChild(tempInput);
-      }
-      const fb = document.getElementById('copyFeedback');
-      fb.textContent = "✅ Ссылка скопирована в буфер!";
-      setTimeout(() => { fb.textContent = ""; }, 2500);
-    });
-
-    document.querySelectorAll('.preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.leftName = btn.dataset.left;
-        state.rightName = btn.dataset.right;
-        document.getElementById('inputLeftTeam').value = state.leftName;
-        document.getElementById('inputRightTeam').value = state.rightName;
-        updateHostTopHUD();
-        broadcastGameState();
-      });
-    });
-
-    document.getElementById('inputLeftTeam').addEventListener('input', (e) => {
-      state.leftName = e.target.value.trim() || 'Отдел продаж';
-      updateHostTopHUD();
-      broadcastGameState();
-    });
-
-    document.getElementById('inputRightTeam').addEventListener('input', (e) => {
-      state.rightName = e.target.value.trim() || 'Айтишники';
-      updateHostTopHUD();
-      broadcastGameState();
-    });
-
-    document.querySelectorAll('.pit-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.pit-btn').forEach(b => {
-          b.classList.remove('active', 'border-amber-400', 'bg-amber-500/20');
-          b.classList.add('border-slate-700', 'bg-slate-800/80');
-        });
-        btn.classList.add('active', 'border-amber-400', 'bg-amber-500/20');
-        btn.classList.remove('border-slate-700', 'bg-slate-800/80');
-        state.pitTheme = btn.dataset.pit;
-        broadcastGameState();
-      });
-    });
-
-    document.querySelectorAll('.dur-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.dur-btn').forEach(b => {
-          b.classList.remove('active', 'border-amber-400', 'bg-amber-500/20');
-          b.classList.add('border-slate-700', 'bg-slate-800/80');
-        });
-        btn.classList.add('active', 'border-amber-400', 'bg-amber-500/20');
-        btn.classList.remove('border-slate-700', 'bg-slate-800/80');
-        state.roundDurationSec = parseInt(btn.dataset.sec, 10) || 0;
-        state.roundTimeRemaining = state.roundDurationSec;
-        updateHostTopHUD();
-      });
-    });
-
-    document.querySelectorAll('.fmt-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.fmt-btn').forEach(b => {
-          b.classList.remove('active', 'border-amber-400', 'bg-amber-500/20');
-          b.classList.add('border-slate-700', 'bg-slate-800/80');
-        });
-        btn.classList.add('active', 'border-amber-400', 'bg-amber-500/20');
-        btn.classList.remove('border-slate-700', 'bg-slate-800/80');
-        state.winsToWin = parseInt(btn.dataset.wins, 10);
-        updateHostTopHUD();
-        broadcastGameState();
-      });
-    });
-
-    document.getElementById('toggleAutoEvents').addEventListener('change', (e) => {
-      state.autoEventsEnabled = e.target.checked;
-    });
-
-    document.getElementById('toggleTestBots').addEventListener('change', (e) => {
-      state.testBotsEnabled = e.target.checked;
-      syncArenaCharactersFromPlayers();
-    });
-
-    document.getElementById('btnHostStartRound').addEventListener('click', hostStartRound);
-
-    document.getElementById('btnNextRound').addEventListener('click', () => {
-      state.roundNumber++;
-      hostStartRound();
-    });
-
-    document.getElementById('btnOpenLobbyBetweenRounds').addEventListener('click', () => {
-      document.getElementById('roundResultModal').classList.add('hidden');
-      document.getElementById('hostLobbyPanel').classList.remove('hidden');
-    });
-
-    document.getElementById('btnRematch').addEventListener('click', () => {
-      state.leftScore = 0;
-      state.rightScore = 0;
-      state.roundNumber = 1;
-      hostStartRound();
-    });
-
-    document.getElementById('btnOpenLobbyFromFinal').addEventListener('click', () => {
-      state.leftScore = 0;
-      state.rightScore = 0;
-      state.roundNumber = 1;
-      state.phase = 'lobby';
-      updateHostTopHUD();
-      broadcastGameState();
-      document.getElementById('matchWinnerModal').classList.add('hidden');
-      document.getElementById('hostLobbyPanel').classList.remove('hidden');
-    });
-
-    document.getElementById('mobileRoomInput').addEventListener('input', (e) => {
-      const val = e.target.value.replace(/\D/g, '').slice(0, 4);
-      e.target.value = val;
-      if (val.length === 4) {
-        connectMobileSupabaseChannel(val);
+        prompt("Скопируйте ссылку для игроков:", url);
       }
     });
 
-    document.querySelectorAll('.mobile-team-pick').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.mobileSelectedSide = btn.dataset.side;
-        const leftBtn = document.getElementById('btnPickLeftTeam');
-        const rightBtn = document.getElementById('btnPickRightTeam');
-
-        if (state.mobileSelectedSide === 'left') {
-          leftBtn.className = "mobile-team-pick active p-3.5 rounded-2xl border-2 border-blue-400 bg-blue-600/30 text-center transition";
-          rightBtn.className = "mobile-team-pick p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/70 text-center transition";
-        } else {
-          rightBtn.className = "mobile-team-pick active p-3.5 rounded-2xl border-2 border-rose-400 bg-rose-600/30 text-center transition";
-          leftBtn.className = "mobile-team-pick p-3.5 rounded-2xl border-2 border-slate-700 bg-slate-800/70 text-center transition";
-        }
-      });
+    // Кнопки смартфона
+    document.getElementById("pickLeftBtn").addEventListener("click", () => {
+      state.myTeam = "left";
+      document.getElementById("pickLeftBtn").classList.add("active");
+      document.getElementById("pickRightBtn").classList.remove("active");
     });
 
-    document.getElementById('btnMobileJoinSubmit').addEventListener('click', submitMobileJoin);
+    document.getElementById("pickRightBtn").addEventListener("click", () => {
+      state.myTeam = "right";
+      document.getElementById("pickRightBtn").classList.add("active");
+      document.getElementById("pickLeftBtn").classList.remove("active");
+    });
 
-    const mobilePullBtn = document.getElementById('mobilePullBtn');
-    mobilePullBtn.addEventListener('pointerdown', (e) => {
+    document.getElementById("roomCodeInput").addEventListener("input", (e) => {
+      const code = e.target.value.replace(/[^0-9A-Za-z]/g, "").toUpperCase();
+      e.target.value = code;
+      if (code.length >= 4 && code !== state.roomCode) {
+        connectRoom(code);
+      }
+    });
+
+    document.getElementById("btnJoinRoom").addEventListener("click", () => {
+      SoundFX.init();
+      const nameVal = document.getElementById("playerNameInput").value.trim();
+      const codeVal = document.getElementById("roomCodeInput").value.trim().toUpperCase();
+
+      if (!codeVal) {
+        alert("Введите 4-значный код комнаты с экрана проектора!");
+        return;
+      }
+
+      state.myName = nameVal || ("Игрок " + Math.floor(10 + Math.random() * 89));
+      if (codeVal !== state.roomCode) {
+        connectRoom(codeVal);
+      }
+
+      document.getElementById("joinScreen").classList.add("hidden");
+      document.getElementById("controllerScreen").classList.remove("hidden");
+      document.getElementById("hudPlayerName").textContent =
+        (state.myTeam === "left" ? "🔵 " : "🔴 ") + state.myName;
+
+      const pullBtn = document.getElementById("pullBtn");
+      pullBtn.classList.remove("team-left", "team-right");
+      pullBtn.classList.add(state.myTeam === "left" ? "team-left" : "team-right");
+
+      sendPacket("join", { id: state.myId, name: state.myName, team: state.myTeam });
+      syncPlayerUI();
+    });
+
+    // Главная кнопка смартфона «ТЯНУТЬ!»
+    const pullBtn = document.getElementById("pullBtn");
+    pullBtn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      handleMobileTap(e.clientX, e.clientY);
+      state.myClicks++;
+      state.pendingClicks++;
+      document.getElementById("hudClicksCount").textContent = `Рывков: ${state.myClicks}`;
+
+      pullBtn.classList.add("pressed");
+      setTimeout(() => pullBtn.classList.remove("pressed"), 70);
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate(22); } catch (err) {}
+      }
+
+      const isX2 = state.activeEvent && state.activeEvent.id === "coffee";
+      spawnTapSpark(
+        e.clientX || window.innerWidth * 0.5,
+        e.clientY || window.innerHeight * 0.6,
+        isX2 ? "+2 🔥" : "+1 💪"
+      );
     });
 
-    // ------------------------------------------------------------------------
-    // 12. ЗАПУСК ИГРОВОГО ЦИКЛА И ИНИЦИАЛИЗАЦИЯ
-    // ------------------------------------------------------------------------
-    let lastFrameTime = performance.now();
-
-    function gameLoop(now) {
-      const dt = (now - lastFrameTime) / 1000;
-      lastFrameTime = now;
-
-      updateGame(dt);
-      renderScene();
-
-      requestAnimationFrame(gameLoop);
+    // Если открыто по QR-ссылке (?room=XXXX) — сразу открываем пульт игрока
+    if (paramRoom) {
+      startPlayerMode();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      buildCrowdSpectators();
-      syncArenaCharactersFromPlayers();
-
-      const params = new URLSearchParams(window.location.search);
-      const urlRoom = (params.get('room') || '').trim();
-
-      if (/^\d{4}$/.test(urlRoom)) {
-        openMobileRole(urlRoom);
-      }
-
-      lastFrameTime = performance.now();
-      requestAnimationFrame(gameLoop);
-    });
+    // Запуск анимации фона
+    requestAnimationFrame(renderLoop);
+  })();
   </script>
 </body>
 </html>
