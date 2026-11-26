@@ -6,9 +6,9 @@
   <title>БИТВА ОТДЕЛОВ: Перетягивание каната 2.5D</title>
   <style>
     :root {
-      --bg-dark: #0b1020;
-      --bg-panel: rgba(16, 24, 48, 0.88);
-      --border-glass: rgba(255, 255, 255, 0.14);
+      --bg-dark: #090d1a;
+      --bg-panel: rgba(15, 23, 42, 0.86);
+      --border-glass: rgba(255, 255, 255, 0.16);
       --blue-main: #2563eb;
       --blue-light: #60a5fa;
       --blue-glow: rgba(37, 99, 235, 0.55);
@@ -39,7 +39,6 @@
       -webkit-user-select: none;
     }
 
-    /* Фоновый 2.5D Canvas никогда не перехватывает клики */
     #gameCanvas {
       position: fixed;
       inset: 0;
@@ -63,8 +62,8 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: radial-gradient(circle at 50% 30%, rgba(15, 23, 42, 0.72), rgba(7, 10, 22, 0.92));
-      backdrop-filter: blur(8px);
+      background: radial-gradient(circle at 50% 25%, rgba(15, 23, 42, 0.55), rgba(6, 9, 20, 0.88));
+      backdrop-filter: blur(5px);
       pointer-events: auto;
     }
 
@@ -86,10 +85,10 @@
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fcd34d;
-      font-weight: 700;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde047;
+      font-weight: 800;
       font-size: 13px;
       letter-spacing: 0.5px;
       margin-bottom: 14px;
@@ -97,19 +96,20 @@
 
     .main-title {
       margin: 0 0 10px;
-      font-size: clamp(28px, 5vw, 50px);
+      font-size: clamp(28px, 5vw, 52px);
       font-weight: 900;
-      line-height: 1.08;
+      line-height: 1.06;
       background: linear-gradient(135deg, #ffffff 0%, #93c5fd 45%, #fda4af 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       text-transform: uppercase;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.5));
     }
 
     .main-subtitle {
       margin: 0 auto 28px;
       max-width: 580px;
-      color: var(--text-muted);
+      color: #cbd5e1;
       font-size: clamp(14px, 2.2vw, 17px);
       line-height: 1.45;
     }
@@ -162,7 +162,7 @@
     }
 
     .role-icon {
-      font-size: 52px;
+      font-size: 54px;
       margin-bottom: 12px;
       line-height: 1;
       pointer-events: none;
@@ -209,10 +209,9 @@
       border: 1px solid var(--border-glass);
       border-radius: 18px;
       backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
 
-    /* Табло команд */
     .scoreboard {
       display: flex;
       align-items: center;
@@ -278,19 +277,18 @@
       color: #fde047;
     }
 
-    /* Панель управления ведущего */
     .host-controls {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
+      gap: 7px;
+      padding: 9px 11px;
       flex-wrap: wrap;
     }
 
     .btn {
       border: none;
       border-radius: 12px;
-      padding: 9px 14px;
+      padding: 8px 12px;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
@@ -300,11 +298,11 @@
       transition: transform 0.12s ease, background 0.15s ease;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
-    .btn:hover { background: rgba(255, 255, 255, 0.2); }
-    .btn:active { transform: scale(0.96); }
+    .btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .btn:active { transform: scale(0.95); }
 
     .btn-primary {
       background: linear-gradient(135deg, #10b981, #059669);
@@ -317,18 +315,27 @@
       background: linear-gradient(135deg, #f59e0b, #d97706);
     }
 
+    .btn-danger-soft {
+      background: rgba(244, 63, 94, 0.22);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+
+    .btn-danger-soft:hover {
+      background: rgba(244, 63, 94, 0.36);
+    }
+
     .select-mini {
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 8px 9px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* Блок QR-кода и подключения внизу слева */
     .host-bottom {
       display: flex;
       align-items: flex-end;
@@ -354,7 +361,7 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
     #qrBox svg {
@@ -402,7 +409,6 @@
       flex-wrap: wrap;
     }
 
-    /* Увеличенный QR-модал */
     #qrModal {
       position: fixed;
       inset: 0;
@@ -441,7 +447,6 @@
       display: block;
     }
 
-    /* Баннер случайных событий и оверлеи */
     #eventBanner {
       position: fixed;
       top: 96px;
@@ -458,6 +463,12 @@
       box-shadow: 0 10px 30px rgba(234, 88, 12, 0.55);
       text-align: center;
       white-space: nowrap;
+      animation: bannerPop 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+
+    @keyframes bannerPop {
+      from { transform: translateX(-50%) scale(0.7); opacity: 0; }
+      to { transform: translateX(-50%) scale(1); opacity: 1; }
     }
 
     #countdownOverlay, #victoryOverlay {
@@ -474,8 +485,8 @@
     }
 
     #victoryOverlay {
-      background: rgba(7, 11, 24, 0.72);
-      backdrop-filter: blur(6px);
+      background: rgba(7, 11, 24, 0.68);
+      backdrop-filter: blur(5px);
       pointer-events: auto;
     }
 
@@ -483,7 +494,7 @@
       font-size: clamp(80px, 18vw, 170px);
       font-weight: 900;
       color: #fde047;
-      text-shadow: 0 10px 40px rgba(245, 158, 11, 0.8);
+      text-shadow: 0 10px 40px rgba(245, 158, 11, 0.85);
       animation: pulseBeat 0.5s ease-out;
     }
 
@@ -607,7 +618,6 @@
       box-shadow: 0 10px 26px rgba(16, 185, 129, 0.4);
     }
 
-    /* Активный пульт игрока — 75%+ экрана одна кнопка */
     #controllerScreen {
       display: flex;
       flex-direction: column;
@@ -809,6 +819,7 @@
 
         <button type="button" id="btnToggleEvents" class="btn btn-warn">⚡ События: ВКЛ</button>
         <button type="button" id="btnAddBots" class="btn" title="Добавить тестовых ботов">🤖 +Боты</button>
+        <button type="button" id="btnRemoveBots" class="btn btn-danger-soft" title="Убрать всех ботов с арены">🧹 Убрать ботов</button>
         <button type="button" id="btnToggleSound" class="btn">🔊</button>
       </div>
     </div>
@@ -862,7 +873,6 @@
 
   <!-- ==================== 3. ЭКРАН СМАРТФОНА ==================== -->
   <div id="playerView" class="hidden">
-    <!-- Форма входа -->
     <div id="joinScreen" class="join-card">
       <h2>📱 Вход в игру</h2>
       <p style="margin:0 0 12px; text-align:center; color:#94a3b8; font-size:13px;">Введите имя и выберите свой отдел</p>
@@ -882,7 +892,6 @@
       <button type="button" id="btnJoinRoom" class="btn-join-submit">🚀 ВОЙТИ В БИТВУ</button>
     </div>
 
-    <!-- Игровой пульт с одной гигантской кнопкой -->
     <div id="controllerScreen" class="hidden">
       <div class="player-hud">
         <div class="player-hud-top">
@@ -903,7 +912,7 @@
     </div>
   </div>
 
-  <!-- Supabase JS SDK (с резервным CDN) -->
+  <!-- Supabase JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.__sbCdnFailed=true"></script>
 
   <script>
@@ -915,7 +924,6 @@
     const SUPABASE_KEY = "sb_publishable_jC5mc6--a8syWQ2mEocuug_6hSSJctK";
 
     // ==================== 1. АВТОНОМНЫЙ ГЕНЕРАТОР QR-КОДА (SVG) ====================
-    // Полная реализация ISO/IEC 18004 (Byte mode, EC Level L, Mask 0, Versions 1-8)
     const QRGen = (function () {
       const EXP = new Uint8Array(512);
       const LOG = new Uint8Array(256);
@@ -962,8 +970,6 @@
         return res.slice(data.length);
       }
 
-      // Таблица параметров версий 1..8 для уровня коррекции L
-      // [version, size, totalDataBytes, ecBytesPerBlock, blocksCount, alignCenters, versionBits]
       const VERSIONS = [
         null,
         [1, 21, 19, 7, 1, [], 0],
@@ -988,7 +994,6 @@
         const maxPayload = totalData - 2;
         const payload = bytes.slice(0, maxPayload);
 
-        // Формирование битового потока (Mode 0100 = Byte)
         const bits = [];
         const pushBits = (val, len) => {
           for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
@@ -1010,7 +1015,6 @@
           dataBytes[i] = pads[p];
         }
 
-        // Разбиение на блоки и Reed-Solomon
         const blockSize = Math.floor(totalData / numBlocks);
         const dataBlocks = [];
         const ecBlocks = [];
@@ -1053,13 +1057,11 @@
         drawFinder(0, size - 7);
         drawFinder(size - 7, 0);
 
-        // Полосы синхронизации
         for (let i = 8; i < size - 8; i++) {
           setFunc(6, i, i % 2 === 0);
           setFunc(i, 6, i % 2 === 0);
         }
 
-        // Выравнивающие узоры
         for (let i = 0; i < alignCenters.length; i++) {
           for (let j = 0; j < alignCenters.length; j++) {
             const cr = alignCenters[i];
@@ -1074,7 +1076,6 @@
           }
         }
 
-        // Резервирование зон форматной информации (0x77C4 = EC L, Mask 0)
         const fmt = 0x77c4;
         for (let i = 0; i <= 5; i++) setFunc(8, i, (fmt >>> (14 - i)) & 1);
         setFunc(8, 7, (fmt >>> 8) & 1);
@@ -1083,10 +1084,9 @@
         for (let i = 0; i <= 5; i++) setFunc(5 - i, 8, (fmt >>> i) & 1);
 
         for (let i = 0; i <= 6; i++) setFunc(size - 1 - i, 8, (fmt >>> (14 - i)) & 1);
-        setFunc(size - 8, 8, 1); // Dark module
+        setFunc(size - 8, 8, 1);
         for (let i = 0; i <= 7; i++) setFunc(8, size - 8 + i, (fmt >>> (7 - i)) & 1);
 
-        // Информация о версии (для V >= 7)
         if (versionBits) {
           for (let i = 0; i < 18; i++) {
             const bit = (versionBits >>> i) & 1;
@@ -1097,7 +1097,6 @@
           }
         }
 
-        // Зигзагообразное заполнение данных с маской 0: (r + c) % 2 === 0
         let bitIdx = 0;
         const totalBits = interleaved.length * 8;
         let dirUp = true;
@@ -1182,10 +1181,10 @@
         this.tone(high ? 880 : 440, "triangle", 0.18, 0.15);
       },
       pullTick() {
-        this.tone(150 + Math.random() * 80, "square", 0.04, 0.04);
+        this.tone(150 + Math.random() * 80, "square", 0.04, 0.035);
       },
       splash() {
-        this.tone(320, "sawtooth", 0.5, 0.18, 55);
+        this.tone(360, "sawtooth", 0.55, 0.2, 52);
       },
       win() {
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
@@ -1199,7 +1198,7 @@
     const paramRoom = (urlParams.get("room") || "").replace(/[^0-9A-Za-z]/g, "").slice(0, 6).toUpperCase();
 
     const state = {
-      role: null, // "host" | "player"
+      role: null,
       roomCode: paramRoom || String(Math.floor(1000 + Math.random() * 9000)),
       myId: "u_" + Math.random().toString(36).slice(2, 10),
       myName: "",
@@ -1213,19 +1212,39 @@
       },
       scores: { left: 0, right: 0 },
       phase: "lobby", // "lobby" | "countdown" | "playing" | "ko" | "victory"
-      ropePos: 0, // -100 (победа левых) .. +100 (победа правых)
+      ropePos: 0,
       ropeVel: 0,
+      ropeVibe: 0,
       duration: 45,
       timeLeft: 45,
       pitType: "coffee",
       eventsEnabled: true,
-      activeEvent: null, // { id, label, multLeft, multRight, slip, endsAt }
+      activeEvent: null,
       winnerSide: null,
+      koProgress: 0,
 
-      players: new Map(), // id -> { id, name, team, clicks, lastPullAt, archetype, isBot }
+      cam: { x: 0, y: 0, zoom: 1, shake: 0 },
+
+      players: new Map(),
       particles: [],
+      popups: [],
+      flyingProps: [],
       confetti: [],
       splashes: [],
+      dustMotes: Array.from({ length: 28 }, () => ({
+        x: Math.random(),
+        y: Math.random() * 0.7,
+        r: 1.5 + Math.random() * 2.5,
+        sp: 0.2 + Math.random() * 0.5,
+        ph: Math.random() * Math.PI * 2
+      })),
+      pitParticles: Array.from({ length: 18 }, () => ({
+        x: (Math.random() - 0.5) * 1.6,
+        y: Math.random(),
+        sp: 0.4 + Math.random() * 0.7,
+        sz: 4 + Math.random() * 6,
+        rot: Math.random() * Math.PI
+      })),
       seenPackets: new Set()
     };
 
@@ -1344,6 +1363,8 @@
     }
 
     // ==================== 5. ЛОГИКА ПРОЕКТОРА (HOST) ====================
+    let botCounter = 0;
+
     function registerPlayer(id, name, team, isBot = false) {
       const existing = state.players.get(id);
       if (existing) {
@@ -1356,6 +1377,7 @@
           team: team === "right" ? "right" : "left",
           clicks: 0,
           lastPullAt: 0,
+          squash: 0,
           archetype: Math.floor(Math.random() * 5),
           isBot
         });
@@ -1364,11 +1386,60 @@
     }
 
     function updateLobbyCounts() {
-      let l = 0, r = 0;
-      state.players.forEach((p) => (p.team === "left" ? l++ : r++));
+      let l = 0, r = 0, bots = 0;
+      state.players.forEach((p) => {
+        if (p.team === "left") l++;
+        else r++;
+        if (p.isBot) bots++;
+      });
       document.getElementById("leftCountLabel").textContent = `🔵 ${l} игр.`;
       document.getElementById("rightCountLabel").textContent = `${r} игр. 🔴`;
+      const remBtn = document.getElementById("btnRemoveBots");
+      if (remBtn) {
+        remBtn.textContent = bots > 0 ? `🧹 Убрать ботов (${bots})` : "🧹 Убрать ботов";
+      }
     }
+
+    function addTestBots() {
+      const leftPool = ["Оля (Продажи)", "Макс (Лиды)", "Катя (CRM)", "Дима (Холодные)", "Вика (Аккаунт)", "Паша (План)"];
+      const rightPool = ["Артём (Backend)", "Лена (QA)", "Игорь (DevOps)", "Саша (Frontend)", "Денис (AI)", "Таня (PM)"];
+      for (let i = 0; i < 3; i++) {
+        const idx = (botCounter + i) % leftPool.length;
+        registerPlayer("bot_l_" + (botCounter + i), leftPool[idx], "left", true);
+        registerPlayer("bot_r_" + (botCounter + i), rightPool[idx], "right", true);
+      }
+      botCounter += 3;
+      state.cam.shake = 5;
+    }
+
+    function removeAllBots() {
+      let removed = 0;
+      state.players.forEach((p, id) => {
+        if (p.isBot) {
+          state.players.delete(id);
+          removed++;
+        }
+      });
+      updateLobbyCounts();
+      if (removed > 0) {
+        showBannerTemp(`🧹 Убрано ботов: ${removed}`);
+      } else {
+        showBannerTemp("🤖 На арене сейчас нет ботов");
+      }
+    }
+
+    let bannerTimeout = null;
+    function showBannerTemp(text, ms = 2200) {
+      const banner = document.getElementById("eventBanner");
+      banner.textContent = text;
+      banner.classList.remove("hidden");
+      clearTimeout(bannerTimeout);
+      bannerTimeout = setTimeout(() => {
+        if (!state.activeEvent) banner.classList.add("hidden");
+      }, ms);
+    }
+
+    const PULL_PHRASES = ["УХ!", "ТЯНИ!", "ДАВАЙ!", "ЗА ПРЕМИЮ!", "ОП!", "ЖМИ!", "ЕЩЁ!", "РЫВОК!"];
 
     function applyPlayerPull(id, name, team, count) {
       if (!state.players.has(id)) {
@@ -1378,6 +1449,59 @@
       const safeCount = Math.min(12, Math.max(1, Number(count) || 1));
       p.clicks += safeCount;
       p.lastPullAt = performance.now();
+      p.squash = 1.0;
+
+      // Частицы пыли, пота и комикс-фразы при рывках
+      if (p._screenX && p._screenY) {
+        const dir = p.team === "left" ? 1 : -1;
+        // Пыль из-под пяток
+        for (let i = 0; i < 2; i++) {
+          state.particles.push({
+            kind: "dust",
+            x: p._screenX - dir * 10 + (Math.random() - 0.5) * 14,
+            y: p._screenY,
+            vx: -dir * (1.2 + Math.random() * 2.2),
+            vy: -0.5 - Math.random() * 1.5,
+            r: 5 + Math.random() * 6,
+            life: 1
+          });
+        }
+        // Капли пота
+        if (Math.random() < 0.45) {
+          state.particles.push({
+            kind: "sweat",
+            x: p._screenX,
+            y: p._screenY - 58,
+            vx: -dir * (1.5 + Math.random() * 2.5),
+            vy: -3 - Math.random() * 2,
+            r: 3.5,
+            life: 1
+          });
+        }
+        // Искры на канате
+        if (Math.random() < 0.35) {
+          state.particles.push({
+            kind: "spark",
+            x: p._screenX + dir * 20,
+            y: p._screenY - 36,
+            vx: (Math.random() - 0.5) * 6,
+            vy: -2 - Math.random() * 4,
+            r: 3,
+            life: 1
+          });
+        }
+        // Весёлые комикс-возгласы
+        if (Math.random() < 0.09 && state.popups.length < 7) {
+          state.popups.push({
+            text: PULL_PHRASES[Math.floor(Math.random() * PULL_PHRASES.length)],
+            x: p._screenX + (Math.random() - 0.5) * 24,
+            y: p._screenY - 96,
+            vy: -1.3,
+            color: p.team === "left" ? "#93c5fd" : "#fda4af",
+            life: 1
+          });
+        }
+      }
 
       if (state.phase !== "playing") return;
 
@@ -1388,7 +1512,6 @@
         if (state.activeEvent.id === "bonus") mult = 1.6;
       }
 
-      // Балансировка: если в одной команде меньше игроков, каждый их клик чуть сильнее
       let lCount = 0, rCount = 0;
       state.players.forEach((pl) => (pl.team === "left" ? lCount++ : rCount++));
       const balanceFactor = p.team === "left"
@@ -1402,7 +1525,10 @@
         state.ropeVel += impulse;
       }
 
-      if (Math.random() < 0.35) SoundFX.pullTick();
+      state.ropeVibe = Math.min(10, state.ropeVibe + safeCount * 1.4);
+      state.cam.shake = Math.min(6, state.cam.shake + safeCount * 0.35);
+
+      if (Math.random() < 0.32) SoundFX.pullTick();
     }
 
     function broadcastHostState() {
@@ -1436,7 +1562,6 @@
       renderHostQR();
       connectRoom(state.roomCode);
 
-      // Периодическая синхронизация состояния для новых подключившихся телефонов
       setInterval(() => {
         if (state.role === "host") broadcastHostState();
       }, 1200);
@@ -1446,17 +1571,17 @@
       if (state.phase === "countdown" || state.phase === "playing") return;
       document.getElementById("victoryOverlay").classList.add("hidden");
 
-      // Если игроков совсем нет, автоматически добавим по 4 офисных бойца для демонстрации
       if (state.players.size === 0) {
-        addTestBots();
+        showBannerTemp("📱 Подключите игроков по QR или нажмите «🤖 +Боты»!", 3200);
       }
 
       state.players.forEach((p) => (p.clicks = 0));
       state.ropePos = 0;
       state.ropeVel = 0;
+      state.koProgress = 0;
       state.winnerSide = null;
       state.activeEvent = null;
-      document.getElementById("eventBanner").classList.add("hidden");
+      state.flyingProps = [];
 
       state.duration = Number(document.getElementById("selectDuration").value);
       state.timeLeft = state.duration;
@@ -1487,6 +1612,7 @@
           void textEl.offsetWidth;
           textEl.style.animation = "pulseBeat 0.5s ease-out";
           SoundFX.horn();
+          state.cam.shake = 10;
           state.phase = "playing";
           broadcastHostState();
         } else {
@@ -1500,8 +1626,10 @@
       state.phase = "lobby";
       state.ropePos = 0;
       state.ropeVel = 0;
+      state.koProgress = 0;
       state.activeEvent = null;
       state.winnerSide = null;
+      state.flyingProps = [];
       state.duration = Number(document.getElementById("selectDuration").value);
       state.timeLeft = state.duration;
       updateTimerLabel();
@@ -1509,13 +1637,6 @@
       document.getElementById("victoryOverlay").classList.add("hidden");
       document.getElementById("countdownOverlay").classList.add("hidden");
       broadcastHostState();
-    }
-
-    function addTestBots() {
-      const leftNames = ["Оля (Продажи)", "Макс (Лиды)", "Катя (CRM)", "Дима (Холодные)"];
-      const rightNames = ["Артём (Backend)", "Лена (QA)", "Игорь (DevOps)", "Саша (Frontend)"];
-      leftNames.forEach((n, i) => registerPlayer("bot_l_" + i, n, "left", true));
-      rightNames.forEach((n, i) => registerPlayer("bot_r_" + i, n, "right", true));
     }
 
     function updateTimerLabel() {
@@ -1538,13 +1659,32 @@
       banner.textContent = ev.label;
       banner.classList.remove("hidden");
       SoundFX.beep(true);
+      state.cam.shake = 7;
       broadcastHostState();
+    }
+
+    function spawnFlyingOfficeProps(pitX, pitY, losingSide) {
+      const emojis = ["☕", "📄", "📎", "💼", "⌨️", "👓", "📊", "🍩"];
+      const dir = losingSide === "left" ? 1 : -1;
+      for (let i = 0; i < 16; i++) {
+        state.flyingProps.push({
+          emoji: emojis[i % emojis.length],
+          x: pitX - dir * (60 + Math.random() * 140),
+          y: pitY - 30 - Math.random() * 40,
+          vx: dir * (2 + Math.random() * 5),
+          vy: -5 - Math.random() * 7,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 1
+        });
+      }
     }
 
     function finishRound(winner) {
       if (state.phase === "ko" || state.phase === "victory") return;
       state.winnerSide = winner;
       state.phase = "ko";
+      state.koProgress = 0;
       state.scores[winner]++;
       document.getElementById("scoreLeft").textContent = state.scores.left;
       document.getElementById("scoreRight").textContent = state.scores.right;
@@ -1552,10 +1692,13 @@
       state.activeEvent = null;
 
       SoundFX.splash();
-      spawnPitSplash(winner === "left" ? 1 : -1);
+      state.cam.shake = 16;
+      const losingSide = winner === "left" ? "right" : "left";
+      spawnFlyingOfficeProps(window.innerWidth * 0.5, window.innerHeight * 0.67, losingSide);
       spawnConfetti();
       broadcastHostState();
 
+      // Slow-Motion длится 1.85 сек, после чего появляется карточка MVP
       setTimeout(() => {
         state.phase = "victory";
         broadcastHostState();
@@ -1576,7 +1719,7 @@
 
         document.getElementById("victoryOverlay").classList.remove("hidden");
         SoundFX.win();
-      }, 1600);
+      }, 1850);
     }
 
     // ==================== 6. ЛОГИКА СМАРТФОНА (PLAYER) ====================
@@ -1654,7 +1797,6 @@
       setTimeout(() => el.remove(), 650);
     }
 
-    // Отправка накопленных нажатий пакетами каждые 100 мс (выдерживает 50+ игроков)
     setInterval(() => {
       if (state.role === "player" && state.pendingClicks > 0) {
         const batch = state.pendingClicks;
@@ -1668,7 +1810,7 @@
       }
     }, 100);
 
-    // ==================== 7. 2.5D ОТРИСОВКА АРЕНЫ (CANVAS) ====================
+    // ==================== 7. ОБЪЁМНАЯ 2.5D ОТРИСОВКА АРЕНЫ ====================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
@@ -1681,16 +1823,14 @@
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
-    function spawnPitSplash(dir) {
-      const cx = window.innerWidth * 0.5;
-      const cy = window.innerHeight * 0.67;
-      for (let i = 0; i < 45; i++) {
+    function spawnPitSplash(x, y, dir, count = 28) {
+      for (let i = 0; i < count; i++) {
         state.splashes.push({
-          x: cx + (Math.random() - 0.5) * 90,
-          y: cy,
-          vx: (Math.random() - 0.5) * 14 + dir * 3,
-          vy: -Math.random() * 14 - 4,
-          size: 5 + Math.random() * 9,
+          x: x + (Math.random() - 0.5) * 60,
+          y: y,
+          vx: (Math.random() - 0.5) * 12 + dir * 2,
+          vy: -Math.random() * 13 - 4,
+          size: 5 + Math.random() * 8,
           life: 1
         });
       }
@@ -1698,136 +1838,385 @@
 
     function spawnConfetti() {
       const colors = ["#60a5fa", "#fb7185", "#fde047", "#34d399", "#c084fc"];
-      for (let i = 0; i < 90; i++) {
+      for (let i = 0; i < 110; i++) {
         state.confetti.push({
           x: Math.random() * window.innerWidth,
-          y: -20 - Math.random() * 200,
+          y: -20 - Math.random() * 240,
           vx: (Math.random() - 0.5) * 4,
-          vy: 2 + Math.random() * 4,
+          vy: 2 + Math.random() * 4.5,
           rot: Math.random() * Math.PI * 2,
           vrot: (Math.random() - 0.5) * 0.2,
           color: colors[i % colors.length],
-          w: 8 + Math.random() * 6,
+          w: 9 + Math.random() * 6,
           h: 5 + Math.random() * 5
         });
       }
     }
 
-    function drawOfficeCharacter(x, y, scale, team, player, leanAngle, t, fallingProgress) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(scale, scale);
+    // Объёмный 2.5D персонаж с мимикой, squash-and-stretch и 5 архетипами
+    function drawOfficeCharacter(x, y, scale, team, player, leanAngle, t, fallProg, pitX, pitY) {
+      const isLeft = team === "left";
+      const facing = isLeft ? 1 : -1;
+      const now = performance.now();
+      const isPulling = now - player.lastPullAt < 240;
+      const isWinning = state.phase === "victory" && state.winnerSide === team;
+      const isLosingTension = state.phase === "playing" && (isLeft ? state.ropePos > 45 : state.ropePos < -45);
+      const isSlipping = state.activeEvent && state.activeEvent.id === "latte";
+      const isCoffee = state.activeEvent && (state.activeEvent.id === "coffee" || state.activeEvent.id === "bonus");
 
-      // Падение в яму при поражении
-      if (fallingProgress > 0) {
-        const dir = team === "left" ? 1 : -1;
-        ctx.translate(dir * fallingProgress * 150, -Math.sin(fallingProgress * Math.PI) * 110 + fallingProgress * 95);
-        ctx.rotate(dir * fallingProgress * 3.2);
+      // Плавное затухание squash-импульса
+      player.squash = Math.max(0, (player.squash || 0) - 0.08);
+      const sq = player.squash;
+
+      ctx.save();
+
+      // Расчёт координат при падении в центральную яму (Slow-Motion дуга)
+      let drawX = x;
+      let drawY = y;
+      let spinAngle = 0;
+      let charAlpha = 1;
+
+      if (fallProg > 0) {
+        const targetX = pitX + (Math.sin(player.archetype * 3) * 28);
+        const targetY = pitY + 8;
+        const ease = Math.min(1, fallProg * 1.15);
+        drawX = x + (targetX - x) * ease;
+        drawY = y + (targetY - y) * ease - Math.sin(ease * Math.PI) * 145;
+        spinAngle = facing * ease * Math.PI * 2.6;
+        if (ease > 0.72) {
+          charAlpha = Math.max(0, 1 - (ease - 0.72) / 0.28);
+        }
+
+        // Одиночный всплеск при входе в яму
+        if (ease >= 0.65 && !player._splashed) {
+          player._splashed = true;
+          spawnPitSplash(targetX, pitY, facing, 18);
+          state.popups.push({
+            text: state.pitType === "paper" ? "В ОТЧЁТ!" : "БУЛЬК!",
+            x: targetX + (Math.random() - 0.5) * 40,
+            y: pitY - 35,
+            vy: -1.6,
+            color: "#fde047",
+            life: 1
+          });
+        }
+      } else {
+        player._splashed = false;
       }
 
-      // Тень на полу
-      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-      ctx.beginPath();
-      ctx.ellipse(0, 4, 24, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
+      player._screenX = drawX;
+      player._screenY = drawY;
 
-      const facing = team === "left" ? 1 : -1;
-      const isPulling = performance.now() - player.lastPullAt < 220;
-      const legStride = isPulling ? Math.sin(t * 26 + player.archetype) * 6 : Math.sin(t * 4 + player.archetype) * 1.5;
+      // Прыжки радости при победе
+      const victoryHop = isWinning ? Math.abs(Math.sin(t * 9 + player.archetype)) * 22 : 0;
 
-      // Ноги
-      ctx.strokeStyle = "#1e293b";
-      ctx.lineWidth = 7;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(-6, -24);
-      ctx.lineTo(-10 - legStride, 0);
-      ctx.moveTo(6, -24);
-      ctx.lineTo(10 + legStride, 0);
-      ctx.stroke();
+      // Объёмная 2.5D тень на полу (уменьшается при прыжке/полёте)
+      if (fallProg === 0) {
+        const shadowScale = 1 - victoryHop * 0.012;
+        const shGrad = ctx.createRadialGradient(drawX, drawY + 5, 2, drawX, drawY + 5, 28 * scale * shadowScale);
+        shGrad.addColorStop(0, "rgba(0, 0, 0, 0.48)");
+        shGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = shGrad;
+        ctx.beginPath();
+        ctx.ellipse(drawX, drawY + 5, 28 * scale * shadowScale, 9 * scale * shadowScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      // Наклон корпуса назад при перетягивании
+      ctx.globalAlpha = charAlpha;
+      ctx.translate(drawX, drawY - victoryHop);
+      ctx.scale(scale * (1 + sq * 0.1), scale * (1 - sq * 0.08));
+      if (spinAngle !== 0) {
+        ctx.translate(0, -32);
+        ctx.rotate(spinAngle);
+        ctx.translate(0, 32);
+      }
+
+      // 1. Ноги и ботинки / каблуки (упираются в пол с объёмом)
+      const stride = fallProg > 0
+        ? Math.sin(t * 28 + player.archetype) * 14
+        : (isPulling ? Math.sin(t * 28 + player.archetype) * 7 : Math.sin(t * 4 + player.archetype) * 1.5);
+
+      const drawLeg = (ox, footX, footY) => {
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(ox, -24);
+        ctx.quadraticCurveTo(ox + (footX - ox) * 0.4, -12, footX, footY);
+        ctx.stroke();
+
+        // Объёмный ботинок / туфля
+        ctx.fillStyle = player.archetype === 2 ? "#e11d48" : "#1e293b";
+        ctx.beginPath();
+        ctx.ellipse(footX + facing * 3, footY, 8, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      drawLeg(-6, -12 - stride, 0);
+      drawLeg(6, 12 + stride, 0);
+
+      // 2. Корпус (наклон назад при тяге + колебание при скольжении)
+      const slipWobble = isSlipping ? Math.sin(t * 24 + player.archetype) * 0.18 : 0;
       ctx.save();
       ctx.translate(0, -24);
-      ctx.rotate(leanAngle);
+      ctx.rotate(leanAngle + slipWobble);
 
-      // Туловище (пиджак / худи)
-      const bodyColor = team === "left"
-        ? (player.archetype % 2 === 0 ? "#2563eb" : "#1d4ed8")
-        : (player.archetype % 2 === 0 ? "#e11d48" : "#be123c");
+      // Задняя рука (держит канат)
+      const primaryColor = isLeft ? "#2563eb" : "#e11d48";
+      const lightColor = isLeft ? "#60a5fa" : "#fb7185";
+      const darkColor = isLeft ? "#1e3a8a" : "#881337";
 
-      ctx.fillStyle = bodyColor;
+      // 3D-градиент туловища
+      const bodyGrad = ctx.createRadialGradient(-5, -24, 3, 0, -18, 26);
+      bodyGrad.addColorStop(0, lightColor);
+      bodyGrad.addColorStop(0.55, primaryColor);
+      bodyGrad.addColorStop(1, darkColor);
+
+      ctx.fillStyle = bodyGrad;
       ctx.beginPath();
-      ctx.roundRect(-14, -34, 28, 36, 10);
+      ctx.roundRect(-16, -38, 32, 40, 12);
       ctx.fill();
 
-      // Рубашка и галстук
-      ctx.fillStyle = "#f8fafc";
+      // Блик на плече (объём)
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(-5, -34);
-      ctx.lineTo(5, -34);
-      ctx.lineTo(0, -18);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = "#f59e0b";
-      ctx.beginPath();
-      ctx.moveTo(-2, -31);
-      ctx.lineTo(2, -31);
-      ctx.lineTo(3, -16);
-      ctx.lineTo(0, -13);
-      ctx.lineTo(-3, -16);
-      ctx.closePath();
-      ctx.fill();
-
-      // Голова
-      ctx.fillStyle = "#fed7aa";
-      ctx.beginPath();
-      ctx.arc(0, -47, 13, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Прическа
-      ctx.fillStyle = player.archetype === 2 ? "#92400e" : (player.archetype === 3 ? "#f59e0b" : "#0f172a");
-      ctx.beginPath();
-      ctx.arc(0, -50, 13, Math.PI, Math.PI * 2);
-      ctx.fill();
-
-      // Очки у айтишника
-      if (player.archetype === 1 || player.archetype === 4) {
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(facing > 0 ? 1 : -10, -50, 9, 5);
-      }
-
-      // Руки, держащие канат
-      ctx.strokeStyle = bodyColor;
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(0, -24);
-      ctx.lineTo(facing * 20, -16);
+      ctx.roundRect(-14, -36, 28, 36, 10);
       ctx.stroke();
 
-      // Эффект огня от кофе-буста
-      if (state.activeEvent && state.activeEvent.id === "coffee") {
-        ctx.fillStyle = "rgba(251, 191, 36, 0.45)";
+      // Детали архетипа на одежде
+      if (player.archetype === 0 || player.archetype === 3) {
+        // Белая рубашка и развевающийся галстук
+        ctx.fillStyle = "#f8fafc";
         ctx.beginPath();
-        ctx.arc(0, -34, 26 + Math.sin(t * 20) * 4, 0, Math.PI * 2);
+        ctx.moveTo(-6, -38);
+        ctx.lineTo(6, -38);
+        ctx.lineTo(0, -20);
+        ctx.closePath();
         ctx.fill();
+
+        ctx.save();
+        ctx.translate(0, -34);
+        ctx.rotate(-leanAngle * 0.8 + Math.sin(t * 16) * 0.2);
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.moveTo(-2.5, 0);
+        ctx.lineTo(2.5, 0);
+        ctx.lineTo(4, 17);
+        ctx.lineTo(0, 21);
+        ctx.lineTo(-4, 17);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else if (player.archetype === 1) {
+        // Шнурки от худи
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-4, -35);
+        ctx.lineTo(-5, -23);
+        ctx.moveTo(4, -35);
+        ctx.lineTo(5, -23);
+        ctx.stroke();
+      }
+
+      // 3. Объёмная 3D-голова
+      const headY = -51;
+      const headGrad = ctx.createRadialGradient(-4, headY - 4, 2, 0, headY, 16);
+      headGrad.addColorStop(0, "#ffedd5");
+      headGrad.addColorStop(0.7, "#fed7aa");
+      headGrad.addColorStop(1, "#ea580c");
+
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.arc(0, headY, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Причёски по архетипам
+      ctx.fillStyle = player.archetype === 2 ? "#b45309" : (player.archetype === 3 ? "#64748b" : "#0f172a");
+      if (player.archetype === 2) {
+        // Высокий хвостик у девушки
+        ctx.beginPath();
+        ctx.arc(-facing * 14, headY - 8 + Math.sin(t * 18) * 3, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(0, headY - 4, 15, Math.PI * 0.95, Math.PI * 2.05);
+      ctx.fill();
+
+      // Налобная повязка у качка-стажёра
+      if (player.archetype === 4) {
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(-14, headY - 9, 28, 4.5);
+      }
+
+      // 4. Живая мимика лица!
+      const eyeBaseX = facing * 4;
+      const eyeY = headY - 1;
+
+      if (isSlipping) {
+        // Головокружение (спиральки / крестики)
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2;
+        [-4, 4].forEach((dx) => {
+          ctx.beginPath();
+          ctx.moveTo(eyeBaseX + dx - 2.5, eyeY - 2.5);
+          ctx.lineTo(eyeBaseX + dx + 2.5, eyeY + 2.5);
+          ctx.moveTo(eyeBaseX + dx + 2.5, eyeY - 2.5);
+          ctx.lineTo(eyeBaseX + dx - 2.5, eyeY + 2.5);
+          ctx.stroke();
+        });
+      } else if (isWinning) {
+        // Счастливые дуги ^ ^
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2.2;
+        [-4, 4].forEach((dx) => {
+          ctx.beginPath();
+          ctx.arc(eyeBaseX + dx, eyeY + 1, 3, Math.PI, 0);
+          ctx.stroke();
+        });
+      } else if (isLosingTension || fallProg > 0) {
+        // Паника: огромные мультяшные глаза!
+        [-4.5, 4.5].forEach((dx) => {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(eyeBaseX + dx, eyeY, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.arc(eyeBaseX + dx + facing * 1.2, eyeY, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (isPulling) {
+        // Сильное напряжение: зажмуренные глаза ><
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(eyeBaseX - 6, eyeY - 2);
+        ctx.lineTo(eyeBaseX - 2, eyeY);
+        ctx.lineTo(eyeBaseX - 6, eyeY + 2);
+        ctx.moveTo(eyeBaseX + 6, eyeY - 2);
+        ctx.lineTo(eyeBaseX + 2, eyeY);
+        ctx.lineTo(eyeBaseX + 6, eyeY + 2);
+        ctx.stroke();
+      } else {
+        // Обычные живые глаза
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(eyeBaseX - 3.5, eyeY, 2.3, 0, Math.PI * 2);
+        ctx.arc(eyeBaseX + 4.5, eyeY, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Очки у айтишника
+      if (player.archetype === 1) {
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2;
+        ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+        ctx.fillRect(eyeBaseX - 8, eyeY - 4, 7, 6);
+        ctx.strokeRect(eyeBaseX - 8, eyeY - 4, 7, 6);
+        ctx.fillRect(eyeBaseX + 1, eyeY - 4, 7, 6);
+        ctx.strokeRect(eyeBaseX + 1, eyeY - 4, 7, 6);
+      }
+
+      // Рот (стиснутые зубы / крик паники / улыбка победы)
+      const mouthX = eyeBaseX + facing * 1;
+      const mouthY = headY + 7;
+      if (isLosingTension || fallProg > 0) {
+        ctx.fillStyle = "#7f1d1d";
+        ctx.beginPath();
+        ctx.ellipse(mouthX, mouthY, 4, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (isWinning) {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(mouthX, mouthY - 1, 5, 0, Math.PI);
+        ctx.fill();
+      } else if (isPulling) {
+        // Стиснутые зубы
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(mouthX - 4.5, mouthY - 2, 9, 4.5);
+        ctx.strokeRect(mouthX - 4.5, mouthY - 2, 9, 4.5);
+      }
+
+      // 5. Руки (подняты вверх при победе, машут в падении или вцепились в канат)
+      ctx.strokeStyle = bodyGrad;
+      ctx.lineCap = "round";
+      if (isWinning) {
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(-12, -28);
+        ctx.lineTo(-22, -52 - Math.sin(t * 14) * 5);
+        ctx.moveTo(12, -28);
+        ctx.lineTo(22, -52 + Math.sin(t * 14) * 5);
+        ctx.stroke();
+      } else if (fallProg > 0) {
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(0, -28);
+        ctx.lineTo(-24, -46 + Math.sin(t * 25) * 14);
+        ctx.moveTo(0, -28);
+        ctx.lineTo(24, -46 - Math.sin(t * 25) * 14);
+        ctx.stroke();
+      } else {
+        // Качок-стажёр имеет более мощные руки
+        ctx.lineWidth = player.archetype === 4 ? 9.5 : 7;
+        ctx.beginPath();
+        ctx.moveTo(0, -26);
+        ctx.lineTo(facing * 22, -16);
+        ctx.stroke();
+
+        // Кулаки на канате
+        ctx.fillStyle = "#fed7aa";
+        ctx.beginPath();
+        ctx.arc(facing * 22, -16, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Огненная аура при кофе-бусте или премии
+      if (isCoffee) {
+        const auraGrad = ctx.createRadialGradient(0, -32, 6, 0, -32, 34);
+        auraGrad.addColorStop(0, "rgba(253, 224, 71, 0.55)");
+        auraGrad.addColorStop(1, "rgba(245, 158, 11, 0)");
+        ctx.fillStyle = auraGrad;
+        ctx.beginPath();
+        ctx.arc(0, -32, 34 + Math.sin(t * 22) * 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Звёздочки над головой при скольжении (Латте)
+      if (isSlipping) {
+        for (let s = 0; s < 3; s++) {
+          const ang = t * 5 + (s * Math.PI * 2) / 3;
+          const sx = Math.cos(ang) * 16;
+          const sy = headY - 20 + Math.sin(ang) * 5;
+          ctx.fillStyle = "#fde047";
+          ctx.font = "bold 12px sans-serif";
+          ctx.fillText("★", sx - 5, sy);
+        }
       }
 
       ctx.restore();
 
-      // Имя игрока над головой
-      if (player.name) {
-        ctx.font = "bold 12px sans-serif";
-        const w = ctx.measureText(player.name).width + 12;
-        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+      // 6. Объёмный бейдж с именем игрока над головой
+      if (player.name && fallProg < 0.7) {
+        ctx.font = "800 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        const w = ctx.measureText(player.name).width + 14;
+        const badgeY = -108;
+        ctx.fillStyle = isPulling ? "rgba(245, 158, 11, 0.92)" : "rgba(15, 23, 42, 0.85)";
         ctx.beginPath();
-        ctx.roundRect(-w / 2, -104, w, 19, 8);
+        ctx.roundRect(-w / 2, badgeY, w, 20, 9);
         ctx.fill();
-        ctx.fillStyle = isPulling ? "#fde047" : "#f8fafc";
+
+        ctx.strokeStyle = isLeft ? "rgba(96, 165, 250, 0.6)" : "rgba(251, 113, 133, 0.6)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = isPulling ? "#0f172a" : "#f8fafc";
         ctx.textAlign = "center";
-        ctx.fillText(player.name, 0, -90);
+        ctx.fillText(player.name, 0, badgeY + 14);
       }
 
       ctx.restore();
@@ -1836,7 +2225,7 @@
     let lastFrameTime = performance.now();
 
     function renderLoop(now) {
-      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      const rawDt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
       const t = now * 0.001;
 
@@ -1846,28 +2235,24 @@
       // Обновление физики на проекторе
       if (state.role === "host") {
         if (state.phase === "playing") {
-          // Работа тестовых ботов, если добавлены
           state.players.forEach((p) => {
             if (p.isBot && Math.random() < 0.075) {
               applyPlayerPull(p.id, p.name, p.team, 1);
             }
           });
 
-          // Проверка окончания события
           if (state.activeEvent && now >= state.activeEvent.endsAt) {
             state.activeEvent = null;
             document.getElementById("eventBanner").classList.add("hidden");
             broadcastHostState();
-          } else if (!state.activeEvent && Math.random() < dt * 0.09) {
+          } else if (!state.activeEvent && Math.random() < rawDt * 0.09) {
             triggerRandomEvent();
           }
 
-          // Интеграция скорости и позиции каната
           const friction = state.activeEvent && state.activeEvent.id === "latte" ? 0.965 : 0.90;
-          state.ropePos += state.ropeVel * dt * 16;
-          state.ropeVel *= Math.pow(friction, dt * 60);
+          state.ropePos += state.ropeVel * rawDt * 16;
+          state.ropeVel *= Math.pow(friction, rawDt * 60);
 
-          // Проверка пересечения границы ямы (-100 или +100)
           if (state.ropePos <= -100) {
             state.ropePos = -100;
             finishRound("left");
@@ -1876,194 +2261,416 @@
             finishRound("right");
           }
 
-          // Таймер раунда
           if (state.duration > 0) {
-            state.timeLeft -= dt;
+            state.timeLeft -= rawDt;
             updateTimerLabel();
             if (state.timeLeft <= 0) {
               state.timeLeft = 0;
               finishRound(state.ropePos <= 0 ? "left" : "right");
             }
           }
+        } else if (state.phase === "ko") {
+          // Плавная Slow-Motion прогрессия падения в яму
+          state.koProgress = Math.min(1, state.koProgress + rawDt * 0.58);
         }
       }
 
-      // ==================== ОТРИСОВКА 2.5D СЦЕНЫ ====================
+      state.ropeVibe *= Math.pow(0.85, rawDt * 60);
+
+      // Динамическая 2.5D камера (наезд при высоком напряжении + тряска)
+      const tensionRatio = Math.min(1, Math.abs(state.ropePos) / 100);
+      const targetZoom = state.phase === "playing" ? 1 + tensionRatio * 0.055 : (state.phase === "ko" ? 1.07 : 1);
+      state.cam.zoom += (targetZoom - state.cam.zoom) * 0.08;
+      state.cam.shake *= Math.pow(0.82, rawDt * 60);
+
+      const shakeX = (Math.random() - 0.5) * state.cam.shake * 2;
+      const shakeY = (Math.random() - 0.5) * state.cam.shake * 2;
+
+      // ==================== ОТРИСОВКА ОБЪЁМНОЙ 2.5D СЦЕНЫ ====================
       ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(W * 0.5 + shakeX, H * 0.5 + shakeY);
+      ctx.scale(state.cam.zoom, state.cam.zoom);
+      ctx.translate(-W * 0.5, -H * 0.5);
 
-      // Фон зала
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.55);
-      skyGrad.addColorStop(0, "#090d1e");
-      skyGrad.addColorStop(1, "#1e293b");
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, W, H * 0.55);
+      const horizonY = H * 0.47;
 
-      // Прожекторы
+      // 1. Задник корпоративного небоскрёба с панорамными окнами
+      const wallGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      wallGrad.addColorStop(0, "#060918");
+      wallGrad.addColorStop(1, "#172038");
+      ctx.fillStyle = wallGrad;
+      ctx.fillRect(0, 0, W, horizonY);
+
+      // Панорамные окна с ночным городом
+      const winCount = 5;
+      const winMargin = W * 0.06;
+      const winGap = 24;
+      const winW = (W - winMargin * 2 - winGap * (winCount - 1)) / winCount;
+      const winH = horizonY * 0.62;
+      for (let i = 0; i < winCount; i++) {
+        const wx = winMargin + i * (winW + winGap);
+        const wy = horizonY * 0.14;
+        const glassGrad = ctx.createLinearGradient(wx, wy, wx, wy + winH);
+        glassGrad.addColorStop(0, "#0c1938");
+        glassGrad.addColorStop(1, "#1e3a6e");
+        ctx.fillStyle = glassGrad;
+        ctx.beginPath();
+        ctx.roundRect(wx, wy, winW, winH, 14);
+        ctx.fill();
+
+        // Огни небоскрёбов за окном
+        ctx.fillStyle = "rgba(253, 224, 71, 0.35)";
+        for (let b = 0; b < 4; b++) {
+          const bx = wx + 12 + b * (winW * 0.22);
+          const bh = 25 + ((i * 17 + b * 29) % 45);
+          ctx.fillRect(bx, wy + winH - bh, winW * 0.14, bh);
+        }
+
+        // Рама окна
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.18)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      // 2. Объёмные прожекторы и парящие пылинки
       ctx.save();
       ctx.globalCompositeOperation = "screen";
-      [0.25, 0.75].forEach((anchor, idx) => {
-        const beamX = W * 0.5 + Math.sin(t * 1.1 + idx * 2) * (W * 0.22);
-        const grad = ctx.createLinearGradient(W * anchor, 0, beamX, H * 0.7);
-        grad.addColorStop(0, idx === 0 ? "rgba(59, 130, 246, 0.22)" : "rgba(244, 63, 94, 0.22)");
+      [0.22, 0.78].forEach((anchor, idx) => {
+        const beamX = W * 0.5 + Math.sin(t * 1.15 + idx * 2.4) * (W * 0.24);
+        const grad = ctx.createLinearGradient(W * anchor, 0, beamX, H * 0.72);
+        grad.addColorStop(0, idx === 0 ? "rgba(59, 130, 246, 0.28)" : "rgba(244, 63, 94, 0.28)");
         grad.addColorStop(1, "rgba(255, 255, 255, 0)");
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.moveTo(W * anchor - 30, 0);
-        ctx.lineTo(W * anchor + 30, 0);
-        ctx.lineTo(beamX + 140, H * 0.75);
-        ctx.lineTo(beamX - 140, H * 0.75);
+        ctx.moveTo(W * anchor - 34, 0);
+        ctx.lineTo(W * anchor + 34, 0);
+        ctx.lineTo(beamX + 160, H * 0.75);
+        ctx.lineTo(beamX - 160, H * 0.75);
         ctx.closePath();
+        ctx.fill();
+      });
+
+      // Пылинки в свете софитов
+      state.dustMotes.forEach((m) => {
+        const mx = ((m.x + t * 0.02 * m.sp) % 1) * W;
+        const my = m.y * H + Math.sin(t * 2 + m.ph) * 8;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+        ctx.beginPath();
+        ctx.arc(mx, my, m.r, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.restore();
 
-      // Силуэты зрителей на трибуне
-      const horizonY = H * 0.48;
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(0, horizonY - 46, W, 46);
-      for (let sx = 18; sx < W; sx += 34) {
-        const bounce = Math.abs(Math.sin(t * 5 + sx * 0.05)) * 7;
-        ctx.fillStyle = sx < W * 0.5 ? "rgba(59, 130, 246, 0.35)" : "rgba(244, 63, 94, 0.35)";
-        ctx.beginPath();
-        ctx.arc(sx, horizonY - 26 - bounce, 9, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.roundRect(sx - 10, horizonY - 16 - bounce, 20, 18, 6);
-        ctx.fill();
+      // 3. Двухъярусные трибуны с живыми болельщиками
+      ctx.fillStyle = "#0b1124";
+      ctx.fillRect(0, horizonY - 58, W, 58);
+      ctx.fillStyle = "#16203c";
+      ctx.fillRect(0, horizonY - 28, W, 28);
+
+      for (let row = 0; row < 2; row++) {
+        const baseY = horizonY - 34 + row * 22;
+        for (let sx = 16; sx < W; sx += 30) {
+          const isBlueFan = sx < W * 0.5;
+          const excitement = (isBlueFan && state.ropePos < -25) || (!isBlueFan && state.ropePos > 25) || state.phase === "victory" ? 13 : 5;
+          const jump = Math.abs(Math.sin(t * 6.5 + sx * 0.06 + row)) * excitement;
+
+          ctx.fillStyle = isBlueFan
+            ? (row === 0 ? "rgba(37, 99, 235, 0.5)" : "rgba(96, 165, 250, 0.75)")
+            : (row === 0 ? "rgba(225, 29, 72, 0.5)" : "rgba(251, 113, 133, 0.75)");
+
+          // Голова и корпус фаната
+          ctx.beginPath();
+          ctx.arc(sx, baseY - 14 - jump, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.roundRect(sx - 9, baseY - 6 - jump, 18, 16, 6);
+          ctx.fill();
+
+          // Поднятые руки / флажки
+          if ((sx + row) % 3 === 0) {
+            ctx.strokeStyle = ctx.fillStyle;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(sx + 6, baseY - 4 - jump);
+            ctx.lineTo(sx + 11, baseY - 20 - jump);
+            ctx.stroke();
+          }
+        }
       }
 
-      // 2.5D Пол с перспективой
+      // Ограждение арены
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(0, horizonY - 6, W, 8);
+
+      // 4. 2.5D Пол с перспективой и разметкой
       const floorGrad = ctx.createLinearGradient(0, horizonY, 0, H);
       floorGrad.addColorStop(0, "#1e293b");
-      floorGrad.addColorStop(1, "#0f172a");
+      floorGrad.addColorStop(0.5, "#151f33");
+      floorGrad.addColorStop(1, "#0b1120");
       ctx.fillStyle = floorGrad;
       ctx.fillRect(0, horizonY, W, H - horizonY);
 
-      // Перспективные линии паркета
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.055)";
       ctx.lineWidth = 1.5;
       const vanishX = W * 0.5;
-      for (let i = -8; i <= 8; i++) {
+      for (let i = -10; i <= 10; i++) {
         ctx.beginPath();
-        ctx.moveTo(vanishX + i * 55, horizonY);
-        ctx.lineTo(vanishX + i * 170, H);
+        ctx.moveTo(vanishX + i * 50, horizonY);
+        ctx.lineTo(vanishX + i * 175, H);
         ctx.stroke();
       }
 
-      // Центральная яма (2.5D эллипс)
+      // 5. Объёмная 2.5D центральная яма с глубиной стенок
       const pitX = W * 0.5;
       const pitY = H * 0.67;
-      const pitRx = Math.min(130, W * 0.14);
-      const pitRy = 38;
+      const pitRx = Math.min(138, W * 0.145);
+      const pitRy = 42;
 
+      // Внешний бортик ямы
       ctx.fillStyle = "#020617";
       ctx.beginPath();
-      ctx.ellipse(pitX, pitY, pitRx + 8, pitRy + 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(pitX, pitY, pitRx + 10, pitRy + 7, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      // Внутренняя стенка ямы (даёт эффект 3D-глубины)
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.ellipse(pitX, pitY + 2, pitRx, pitRy, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Содержимое ямы с объёмным градиентом
+      const pitGrad = ctx.createRadialGradient(pitX, pitY + 8, 10, pitX, pitY + 8, pitRx);
       if (state.pitType === "coffee") {
-        ctx.fillStyle = "#78350f";
+        pitGrad.addColorStop(0, "#92400e");
+        pitGrad.addColorStop(1, "#451a03");
       } else if (state.pitType === "mud") {
-        ctx.fillStyle = "#451a03";
+        pitGrad.addColorStop(0, "#713f12");
+        pitGrad.addColorStop(1, "#291505");
       } else {
-        ctx.fillStyle = "#e2e8f0";
+        pitGrad.addColorStop(0, "#f8fafc");
+        pitGrad.addColorStop(1, "#94a3b8");
       }
+      ctx.fillStyle = pitGrad;
       ctx.beginPath();
-      ctx.ellipse(pitX, pitY + 3, pitRx, pitRy, 0, 0, Math.PI * 2);
+      ctx.ellipse(pitX, pitY + 8, pitRx * 0.96, pitRy * 0.85, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Волны в яме
-      ctx.strokeStyle = state.pitType === "paper" ? "#94a3b8" : "rgba(255, 255, 255, 0.25)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(pitX, pitY + 3, pitRx * (0.55 + Math.sin(t * 3) * 0.06), pitRy * 0.5, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      // Анимированные волны / пар / листы отчётов в яме
+      if (state.pitType === "coffee") {
+        ctx.strokeStyle = "rgba(254, 243, 199, 0.25)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(pitX, pitY + 8, pitRx * (0.5 + Math.sin(t * 3.5) * 0.08), pitRy * 0.45, 0, 0, Math.PI * 2);
+        ctx.stroke();
 
-      // Смещение каната в пикселях
+        // Поднимающийся пар от горячего кофе
+        state.pitParticles.forEach((pp) => {
+          const prog = (t * pp.sp + pp.y) % 1;
+          const sx = pitX + pp.x * pitRx * 0.55 + Math.sin(t * 3 + pp.rot) * 10;
+          const sy = pitY - prog * 55;
+          ctx.fillStyle = `rgba(255, 255, 255, ${(1 - prog) * 0.18})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, pp.sz * (1 + prog), 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (state.pitType === "mud") {
+        state.pitParticles.forEach((pp) => {
+          const prog = (t * pp.sp * 1.4 + pp.y) % 1;
+          const bx = pitX + pp.x * pitRx * 0.65;
+          const by = pitY + 8 + Math.sin(pp.rot) * pitRy * 0.4;
+          ctx.strokeStyle = `rgba(217, 119, 6, ${(1 - prog) * 0.6})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(bx, by, pp.sz * prog * 1.8, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+      } else {
+        // Море бумажных отчётов
+        state.pitParticles.forEach((pp) => {
+          const px = pitX + pp.x * pitRx * 0.65;
+          const py = pitY + 7 + Math.sin(pp.rot + t) * pitRy * 0.45;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(pp.rot + Math.sin(t * 2 + pp.y) * 0.2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(-10, -7, 20, 14);
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(-6, -3, 8, 2);
+          ctx.restore();
+        });
+      }
+
+      // 6. Позиция каната и команд
       const maxShift = Math.min(W * 0.24, 240);
       const ropeShiftX = (state.ropePos / 100) * maxShift;
       const ropeY = pitY - 26;
 
-      // Разделение игроков на левых и правых
       const leftPlayers = [];
       const rightPlayers = [];
       state.players.forEach((p) => (p.team === "left" ? leftPlayers.push(p) : rightPlayers.push(p)));
 
-      // Если на стартовом экране или игроков еще 0 — рисуем демонстрационные команды
-      if (leftPlayers.length === 0 && rightPlayers.length === 0) {
-        for (let i = 0; i < 4; i++) {
-          leftPlayers.push({ name: "", team: "left", archetype: i, lastPullAt: now - (i % 2) * 100 });
-          rightPlayers.push({ name: "", team: "right", archetype: i + 1, lastPullAt: now - ((i + 1) % 2) * 100 });
-        }
+      // Подсказка прямо на 2.5D паркете, если игроков пока 0
+      if (leftPlayers.length === 0 && rightPlayers.length === 0 && state.role === "host") {
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.font = "800 18px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Арена ждёт героев! Сканируйте QR-код с телефонов или нажмите «🤖 +Боты»", pitX, pitY + 82);
+        ctx.restore();
       }
 
-      const koProg = state.phase === "ko" || state.phase === "victory" ? 1 : 0;
+      const koProg = state.phase === "ko" ? state.koProgress : (state.phase === "victory" ? 1 : 0);
 
-      // Рисуем канат
-      const leftEndX = pitX + ropeShiftX - Math.max(150, leftPlayers.length * 46);
-      const rightEndX = pitX + ropeShiftX + Math.max(150, rightPlayers.length * 46);
+      // 7. Объёмный 3D-канат с тенью и вибрацией
+      const leftSpan = Math.max(150, Math.ceil(leftPlayers.length / 2) * 58);
+      const rightSpan = Math.max(150, Math.ceil(rightPlayers.length / 2) * 58);
+      const leftEndX = pitX + ropeShiftX - leftSpan;
+      const rightEndX = pitX + ropeShiftX + rightSpan;
+      const vibeY = Math.sin(t * 60) * state.ropeVibe * 0.55;
 
-      ctx.strokeStyle = "#d97706";
-      ctx.lineWidth = 9;
+      // Тень каната на полу
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
+      ctx.lineWidth = 8;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(leftEndX, ropeY);
-      ctx.quadraticCurveTo(pitX + ropeShiftX, ropeY + 6, rightEndX, ropeY);
+      ctx.moveTo(leftEndX, pitY + 8);
+      ctx.lineTo(rightEndX, pitY + 8);
       ctx.stroke();
 
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 3;
-      ctx.setLineDash([10, 8]);
+      // Основной ствол каната
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 11;
       ctx.beginPath();
       ctx.moveTo(leftEndX, ropeY);
-      ctx.lineTo(rightEndX, ropeY);
+      ctx.quadraticCurveTo(pitX + ropeShiftX, ropeY + 5 + vibeY, rightEndX, ropeY);
+      ctx.stroke();
+
+      // Витые волокна каната
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([9, 7]);
+      ctx.lineDashOffset = -ropeShiftX * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(leftEndX, ropeY - 1);
+      ctx.quadraticCurveTo(pitX + ropeShiftX, ropeY + 4 + vibeY, rightEndX, ropeY - 1);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Красный флажок в центре каната
+      // Красный флажок в центре каната с разворотом по инерции
       const flagX = pitX + ropeShiftX;
+      const flagY = ropeY + 2 + vibeY * 0.5;
+      const flagTilt = Math.max(-0.45, Math.min(0.45, -state.ropeVel * 0.08 + Math.sin(t * 9) * 0.08));
+      ctx.save();
+      ctx.translate(flagX, flagY);
+      ctx.rotate(flagTilt);
       ctx.fillStyle = "#ef4444";
       ctx.beginPath();
-      ctx.moveTo(flagX, ropeY);
-      ctx.lineTo(flagX - 10, ropeY + 26);
-      ctx.lineTo(flagX + 10, ropeY + 26);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-12, 30);
+      ctx.lineTo(0, 25);
+      ctx.lineTo(12, 30);
       ctx.closePath();
       ctx.fill();
+      ctx.restore();
 
-      // Отрисовка левой команды (от ближних к дальним в 2.5D глубине)
+      // 8. Отрисовка команд в 2.5D шахматном строю (отсортировано по глубине Y!)
+      const renderList = [];
+
       leftPlayers.forEach((p, idx) => {
-        const px = pitX + ropeShiftX - pitRx - 34 - idx * 44;
-        const depthOffset = ((idx % 3) - 1) * 14;
-        const py = pitY + 12 + depthOffset;
-        const scale = 1 + depthOffset * 0.005;
-        const lean = -0.35 - Math.sin(t * 10 + idx) * 0.06;
+        const col = Math.floor(idx / 2);
+        const row = idx % 2; // 0 = дальний ряд, 1 = ближний ряд
+        const px = pitX + ropeShiftX - pitRx - 34 - col * 52 - row * 18;
+        const py = pitY + (row === 0 ? -4 : 24);
+        const scale = row === 0 ? 0.94 : 1.06;
+        const lean = -0.36 - Math.sin(t * 11 + idx) * 0.07;
         const fall = state.winnerSide === "right" ? koProg : 0;
-        drawOfficeCharacter(px, py, scale, "left", p, lean, t, fall);
+        renderList.push({ px, py, scale, team: "left", p, lean, fall });
       });
 
-      // Отрисовка правой команды
       rightPlayers.forEach((p, idx) => {
-        const px = pitX + ropeShiftX + pitRx + 34 + idx * 44;
-        const depthOffset = ((idx % 3) - 1) * 14;
-        const py = pitY + 12 + depthOffset;
-        const scale = 1 + depthOffset * 0.005;
-        const lean = 0.35 + Math.sin(t * 10 + idx) * 0.06;
+        const col = Math.floor(idx / 2);
+        const row = idx % 2;
+        const px = pitX + ropeShiftX + pitRx + 34 + col * 52 + row * 18;
+        const py = pitY + (row === 0 ? -4 : 24);
+        const scale = row === 0 ? 0.94 : 1.06;
+        const lean = 0.36 + Math.sin(t * 11 + idx) * 0.07;
         const fall = state.winnerSide === "left" ? koProg : 0;
-        drawOfficeCharacter(px, py, scale, "right", p, lean, t, fall);
+        renderList.push({ px, py, scale, team: "right", p, lean, fall });
       });
 
-      // Брызги из ямы
+      // Сортировка по Y для правильного 2.5D перекрытия ближних и дальних игроков
+      renderList.sort((a, b) => a.py - b.py);
+      renderList.forEach((item) => {
+        drawOfficeCharacter(item.px, item.py, item.scale, item.team, item.p, item.lean, t, item.fall, pitX, pitY);
+      });
+
+      // 9. Частицы (пыль, пот, искры)
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        if (pt.kind === "sweat" || pt.kind === "spark") pt.vy += 0.25;
+        pt.life -= 0.032;
+        if (pt.life <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = pt.life;
+        if (pt.kind === "dust") {
+          ctx.fillStyle = "rgba(203, 213, 225, 0.55)";
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r * (1.4 - pt.life * 0.4), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (pt.kind === "sweat") {
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 10. Разлетающиеся офисные предметы при падении в яму
+      for (let i = state.flyingProps.length - 1; i >= 0; i--) {
+        const fp = state.flyingProps[i];
+        fp.x += fp.vx;
+        fp.y += fp.vy;
+        fp.vy += 0.28;
+        fp.rot += fp.vrot;
+        fp.life -= 0.012;
+        if (fp.life <= 0 || fp.y > H + 40) {
+          state.flyingProps.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, fp.life * 1.5);
+        ctx.translate(fp.x, fp.y);
+        ctx.rotate(fp.rot);
+        ctx.font = "26px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(fp.emoji, 0, 8);
+        ctx.restore();
+      }
+
+      // 11. Брызги из ямы
       for (let i = state.splashes.length - 1; i >= 0; i--) {
         const s = state.splashes[i];
         s.x += s.vx;
         s.y += s.vy;
-        s.vy += 0.55;
+        s.vy += 0.52;
         s.life -= 0.022;
         if (s.life <= 0) {
           state.splashes.splice(i, 1);
           continue;
         }
-        ctx.fillStyle = state.pitType === "paper" ? "#ffffff" : "#92400e";
+        ctx.fillStyle = state.pitType === "paper" ? "#ffffff" : (state.pitType === "mud" ? "#713f12" : "#92400e");
         ctx.globalAlpha = s.life;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
@@ -2071,7 +2678,28 @@
         ctx.globalAlpha = 1;
       }
 
-      // Конфетти
+      // 12. Всплывающие комикс-возгласы ("УХ!", "БУЛЬК!", "ЗА ПРЕМИЮ!")
+      for (let i = state.popups.length - 1; i >= 0; i--) {
+        const pop = state.popups[i];
+        pop.y += pop.vy;
+        pop.life -= 0.022;
+        if (pop.life <= 0) {
+          state.popups.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = pop.life;
+        ctx.font = "900 16px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 4;
+        ctx.strokeText(pop.text, pop.x, pop.y);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      }
+
+      // 13. Конфетти
       for (let i = state.confetti.length - 1; i >= 0; i--) {
         const c = state.confetti[i];
         c.x += c.vx + Math.sin(t * 3 + i) * 0.8;
@@ -2089,10 +2717,11 @@
         ctx.restore();
       }
 
+      ctx.restore();
       requestAnimationFrame(renderLoop);
     }
 
-    // ==================== 8. ПРИВЯЗКА ВСЕХ КНОПОК (СРАЗУ И НАДЕЖНО) ====================
+    // ==================== 8. ПРИВЯЗКА ВСЕХ КНОПОК ====================
     document.getElementById("btnSelectHost").addEventListener("click", () => {
       SoundFX.init();
       startHostMode();
@@ -2103,7 +2732,6 @@
       startPlayerMode();
     });
 
-    // Кнопки ведущего на проекторе
     document.getElementById("btnStartRound").addEventListener("click", () => {
       SoundFX.init();
       startRoundSequence();
@@ -2117,8 +2745,15 @@
     document.getElementById("btnResetRound").addEventListener("click", resetRound);
 
     document.getElementById("btnAddBots").addEventListener("click", () => {
+      SoundFX.init();
       addTestBots();
       SoundFX.beep(true);
+    });
+
+    document.getElementById("btnRemoveBots").addEventListener("click", () => {
+      SoundFX.init();
+      removeAllBots();
+      SoundFX.beep(false);
     });
 
     document.getElementById("selectPit").addEventListener("change", (e) => {
@@ -2151,7 +2786,6 @@
       broadcastHostState();
     });
 
-    // Модал увеличения QR-кода и копирование ссылки
     const openQrZoom = () => document.getElementById("qrModal").classList.remove("hidden");
     document.getElementById("qrBox").addEventListener("click", openQrZoom);
     document.getElementById("btnZoomQr").addEventListener("click", openQrZoom);
@@ -2172,7 +2806,6 @@
       }
     });
 
-    // Кнопки смартфона
     document.getElementById("pickLeftBtn").addEventListener("click", () => {
       state.myTeam = "left";
       document.getElementById("pickLeftBtn").classList.add("active");
@@ -2221,7 +2854,6 @@
       syncPlayerUI();
     });
 
-    // Главная кнопка смартфона «ТЯНУТЬ!»
     const pullBtn = document.getElementById("pullBtn");
     pullBtn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
@@ -2244,12 +2876,10 @@
       );
     });
 
-    // Если открыто по QR-ссылке (?room=XXXX) — сразу открываем пульт игрока
     if (paramRoom) {
       startPlayerMode();
     }
 
-    // Запуск анимации фона
     requestAnimationFrame(renderLoop);
   })();
   </script>
